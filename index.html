@@ -77,8 +77,8 @@ main{max-width:560px;margin:0 auto;padding:6px 16px 0}
 
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr)}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;min-height:60px;border:0;background:none;color:var(--mute);font:600 12px/1 var(--body);cursor:pointer}
+.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 8px;min-height:60px;border:0;background:none;color:var(--mute);font:600 11.5px/1 var(--body);cursor:pointer;min-width:0}
 .tab svg{width:26px;height:26px}
 .tab.on{color:var(--grass)}
 .tab.on svg{background:var(--bib);color:var(--on-bib);border-radius:9px;padding:3px;width:34px;height:26px}
@@ -88,6 +88,7 @@ main{max-width:560px;margin:0 auto;padding:6px 16px 0}
     <button class="tab" role="tab" data-tab="kader" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M17 14.4c2.5 0 4 1.6 4 4.2"/></svg>Kader</button>
     <button class="tab" role="tab" data-tab="spieltag" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 12h18"/><circle cx="12" cy="12" r="2.6"/></svg>Spieltag</button>
     <button class="tab" role="tab" data-tab="live" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.8l2.4 1.6M9.5 3h5"/></svg>Live</button>
+    <button class="tab" role="tab" data-tab="turnier" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1.5A3 3 0 0 0 7 10.5M17 6h3v1.5a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg>Turnier</button>
     <button class="tab" role="tab" data-tab="statistik" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5"/></svg>Statistik</button>
     <button class="tab" role="tab" data-tab="team" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>Team</button>
   </div>
@@ -247,6 +248,42 @@ main{max-width:560px;margin:0 auto;padding:6px 16px 0}
   .rep-pt li,.rep-bars li{break-inside:avoid}
   .lab{break-after:avoid}
 }
+
+.csv{list-style:none;margin:0;padding:0}.csv li{border-bottom:1.5px solid var(--line);padding:10px 2px 8px}.csv .a{display:block;font-weight:700;font-size:16.5px}.csv .b{display:block;font-size:13px;color:var(--mute)}.csvb{display:flex;gap:8px;margin:8px 0 2px}.csvb .btn{flex:1}
+.tosub{margin:0 0 4px}.tosub .chip{flex:1;justify-content:center;padding:0 8px}
+.tor .n{margin-left:auto;font:600 13px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--mute)}
+.togames{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.tog{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:10px;align-items:center;width:100%;text-align:left;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer;min-height:64px}
+.tog.own{border-color:var(--bib);box-shadow:inset 5px 0 0 var(--bib)}
+.tog .tot{display:flex;flex-direction:column;gap:3px;font:700 15px/1.1 var(--body);font-variant-numeric:tabular-nums}
+.tog small{display:block;font:500 12px/1.2 var(--body);color:var(--mute)}
+.tog .ton{display:flex;flex-direction:column;gap:2px;min-width:0}
+.tog .tol{font:500 16px/1.25 var(--body);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tog .tol.w{font-weight:800}
+.tog .tol+.tol::before{content:'gegen ';font-weight:500;font-size:13px;color:var(--mute)}
+.tog .tol small{display:inline}
+.tog .tos{font:800 22px/1 var(--display);letter-spacing:.02em;text-align:right;font-variant-numeric:tabular-nums}
+.tog .tos.off{color:var(--mute);font-weight:600}
+.tonext{margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--soft);border-left:5px solid var(--bib);display:flex;flex-direction:column;gap:3px}
+.tonext b{font:700 16px/1.25 var(--body)}.tonext small{font:500 13px/1.3 var(--body);color:var(--mute)}
+.tostb{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
+.tostr{display:grid;grid-template-columns:30px minmax(0,1fr) 30px 52px 38px 36px;gap:4px;align-items:center;padding:9px 10px;border-top:1.5px solid var(--line);font:500 15px/1.2 var(--body);font-variant-numeric:tabular-nums;text-align:right}
+.tostr:first-child{border-top:0}
+.tostr>span:first-child,.tostr>.tonm{text-align:left}
+.tostr .tonm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.tostr.hd{font:700 12px/1 var(--body);color:var(--mute);background:var(--soft)}
+.tostr.own{background:color-mix(in srgb,var(--bib) 22%,var(--card));font-weight:700}
+.tonote{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 2px 0;font-size:13px;color:var(--mute)}
+.torank{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--line)}
+.torank li{display:grid;grid-template-columns:44px 1fr;padding:10px 4px;border-bottom:1.5px solid var(--line);font:500 17px/1.2 var(--body)}
+.torank li b{font:800 20px/1.1 var(--display)}
+.torank li.own{background:color-mix(in srgb,var(--bib) 22%,var(--card));font-weight:700}
+.nrrow3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.togh{display:flex;gap:10px;align-items:center;margin:16px 0 6px}.togh .inp{flex:1;min-width:0;font-weight:700}
+.tostp{display:flex;align-items:center;gap:8px;white-space:nowrap}.tostp b{font:600 14px/1 var(--body);min-width:58px;text-align:center}
+.togt{display:flex;gap:8px;align-items:center;margin-bottom:8px}.togt .inp{flex:1;min-width:0}
+.gi.tie{grid-template-columns:1fr auto}.gi.tie .tomv{grid-row:1/3;grid-column:2;display:flex;gap:6px;align-self:center}
+select.inp{appearance:auto;padding-right:8px}
 .clk.extra{box-shadow:0 0 0 3px var(--bib),0 6px 18px rgba(0,0,0,.12)}
 .clk.extra .clk-s{font-weight:700;color:var(--ink)}
 .rinp{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:end;margin:10px 0 6px}
@@ -715,7 +752,7 @@ function liveText(team,live,elapsed){
 }
 
 function newTeam(name){
-  return {id:uid(),name:str(name,40)||'Meine Mannschaft',positions:defaultPositions(),players:[],formations:[],pitch:{},layouts:{},live:null,cur:{id:uid(),name:'Spiel 1',date:'',time:'',at:0,us:null,them:null,goals:[]},games:[],
+  return {id:uid(),name:str(name,40)||'Meine Mannschaft',positions:defaultPositions(),players:[],formations:[],pitch:{},layouts:{},live:null,cur:{id:uid(),name:'Spiel 1',date:'',time:'',at:0,us:null,them:null,goals:[]},games:[],tournaments:[],
     match:{field:5,formationId:presetFormations(5)[0].id,absent:[],periods:4,minutes:10,mode:'fair',disc:'pos',lineups:[]},updatedAt:Date.now()};
 }
 /* ---------- Mehrere Spiele je Mannschaft ----------
@@ -1083,9 +1120,346 @@ function reportText(r){
   return o.join('\n');
 }
 
+/* ---------- Turniere ----------
+   tour: {id,name,date,start,dur,pause,fields,tie,semis,own,groups:[{id,name}],teams:[{id,name,g}],order:{gruppe:[teamId]},matches:[...]}
+   Spiel: {id,k:'g'|'k',g,r,a,b,label,place,ra,rb,pen,gid}
+     k 'g' = Gruppenspiel (Runde r), k 'k' = Endrunde (Stufe r)
+     a und b sind Quellen: {t:'team',id} | {t:'rank',g,r} | {t:'win',m} | {t:'lose',m}
+     place: Platz des Siegers (der Verlierer bekommt place+1), ra/rb: Tore, pen: Sieger nach Elfmeterschießen, gid: verknüpftes Spiel der App */
+const TG_IDS=['A','B','C','D'];
+const hhmm=min=>String(Math.floor(min/60)%24).padStart(2,'0')+':'+String(Math.round(min)%60).padStart(2,'0');
+const tourGroups=tour=>tour.groups.map(g=>({id:g.id,name:g.name,teams:tour.teams.filter(x=>x.g===g.id).map(x=>x.id)}));
+/* Jeder gegen jeden: Runden nach dem Kreisverfahren; bei ungerader Zahl setzt je Runde eine Mannschaft aus */
+function circleRounds(n){
+  const arr=[];
+  for(let i=0;i<n;i++) arr.push(i);
+  if(n%2) arr.push(-1);
+  const m=arr.length,rounds=[];
+  for(let r=0;r<m-1;r++){
+    const pairs=[];
+    for(let i=0;i<m/2;i++){const a=arr[i],b=arr[m-1-i];if(a>=0&&b>=0) pairs.push([a,b]);}
+    rounds.push(pairs);
+    arr.splice(1,0,arr.pop());
+  }
+  return rounds;
+}
+const tourMatch=(o)=>Object.assign({id:uid(),k:'g',g:null,r:1,a:null,b:null,label:'',place:null,ra:null,rb:null,pen:null,gid:null},o);
+function genGroupMatches(tour){
+  const out=[];
+  tourGroups(tour).forEach(g=>{
+    circleRounds(g.teams.length).forEach((pairs,ri)=>pairs.forEach(([i,j])=>out.push(tourMatch({k:'g',g:g.id,r:ri+1,a:{t:'team',id:g.teams[i]},b:{t:'team',id:g.teams[j]}}))));
+  });
+  return out;
+}
+/* Endrunde für zwei Gruppen: kreuzweise Halbfinale (wenn gewünscht), Finale, Spiele um Platz 3, 5, 7 ... */
+function genKnockout(tour){
+  const G=tourGroups(tour);
+  if(G.length!==2) return [];
+  const A=G[0],B=G[1],n=Math.min(A.teams.length,B.teams.length),out=[];
+  const mk=(label,a,b,place,r)=>{const m=tourMatch({k:'k',r,a,b,label,place});out.push(m);return m;};
+  const rk=(g,r)=>({t:'rank',g:g.id,r});
+  if(tour.semis&&n>=2){
+    for(let r=n;r>=3;r--) mk('Spiel um Platz '+(2*r-1),rk(A,r),rk(B,r),2*r-1,1);
+    const s1=mk('Halbfinale 1',rk(A,1),rk(B,2),null,1),s2=mk('Halbfinale 2',rk(B,1),rk(A,2),null,1);
+    mk('Spiel um Platz 3',{t:'lose',m:s1.id},{t:'lose',m:s2.id},3,2);
+    mk('Finale',{t:'win',m:s1.id},{t:'win',m:s2.id},1,2);
+  }else{
+    for(let r=n;r>=1;r--) mk(r===1?'Finale':'Spiel um Platz '+(2*r-1),rk(A,r),rk(B,r),2*r-1,1);
+  }
+  return out;
+}
+/* Neues Turnier. o.groups: [{name,teams:[{name,own}]}]; der Spielplan der Gruppen und die Endrunde werden erzeugt */
+function buildTournament(o){
+  const tour={id:uid(),name:str(o.name,40)||'Turnier',date:normDate(o.date),start:normTime(o.start),dur:clamp(parseInt(o.dur,10)||10,1,120),
+    pause:clamp(isNaN(parseInt(o.pause,10))?5:parseInt(o.pause,10),0,60),fields:clamp(parseInt(o.fields,10)||2,1,8),
+    tie:o.tie==='direct'?'direct':'diff',semis:o.semis!==false,own:null,groups:[],teams:[],order:{},matches:[]};
+  (o.groups||[]).slice(0,4).forEach((g,gi)=>{
+    const id=TG_IDS[gi];
+    tour.groups.push({id,name:str(g.name,20)||'Gruppe '+id});
+    (g.teams||[]).slice(0,8).forEach((x,i)=>{
+      const tm={id:uid(),name:str(x.name,24)||'Team '+id+(i+1),g:id};
+      tour.teams.push(tm);
+      if(x.own&&!tour.own) tour.own=tm.id;
+    });
+  });
+  tour.matches=genGroupMatches(tour).concat(genKnockout(tour));
+  return normalizeTournament(tour);
+}
+function normalizeTournament(o){
+  if(!o||typeof o!=='object') return null;
+  const gids=new Set(),groups=[];
+  (Array.isArray(o.groups)?o.groups:[]).slice(0,4).forEach(g=>{
+    if(!g||typeof g!=='object'||!TG_IDS.includes(g.id)||gids.has(g.id)) return;
+    gids.add(g.id);groups.push({id:g.id,name:str(g.name,20)||'Gruppe '+g.id});
+  });
+  const tids=new Set(),teams=[],cnt={};
+  (Array.isArray(o.teams)?o.teams:[]).slice(0,32).forEach((x,i)=>{
+    if(!x||typeof x!=='object') return;
+    const id=str(x.id,40);
+    if(!id||tids.has(id)||!gids.has(x.g)||(cnt[x.g]||0)>=8) return;
+    tids.add(id);cnt[x.g]=(cnt[x.g]||0)+1;
+    teams.push({id,name:str(x.name,24)||'Team '+(i+1),g:x.g});
+  });
+  /* Gruppen mit weniger als zwei Mannschaften fallen weg */
+  const okG=new Set(groups.filter(g=>(cnt[g.id]||0)>=2).map(g=>g.id));
+  const G=groups.filter(g=>okG.has(g.id)),Tm=teams.filter(x=>okG.has(x.g)),T2=new Set(Tm.map(x=>x.id));
+  if(!G.length) return null;
+  const mids=new Set(),matches=[];
+  const src=s=>{
+    if(!s||typeof s!=='object') return null;
+    if(s.t==='team') return T2.has(s.id)?{t:'team',id:s.id}:null;
+    if(s.t==='rank') return okG.has(s.g)&&Number.isInteger(s.r)&&s.r>=1&&s.r<=8?{t:'rank',g:s.g,r:s.r}:null;
+    if((s.t==='win'||s.t==='lose')&&typeof s.m==='string'&&mids.has(s.m)) return {t:s.t,m:s.m};
+    return null;
+  };
+  (Array.isArray(o.matches)?o.matches:[]).slice(0,200).forEach(m=>{
+    if(!m||typeof m!=='object') return;
+    const id=str(m.id,40);
+    if(!id||mids.has(id)||(m.k!=='g'&&m.k!=='k')) return;
+    const a=src(m.a),b=src(m.b);
+    if(!a||!b) return;
+    if(m.k==='g'&&(a.t!=='team'||b.t!=='team'||a.id===b.id||!okG.has(m.g))) return;
+    const e={id,k:m.k,g:m.k==='g'?m.g:null,r:clamp(parseInt(m.r,10)||1,1,30),a,b,label:str(m.label,40),
+      place:Number.isInteger(m.place)&&m.place>=1&&m.place<=64?m.place:null,ra:normScore(m.ra),rb:normScore(m.rb),
+      pen:m.pen==='a'||m.pen==='b'?m.pen:null,gid:typeof m.gid==='string'&&m.gid?str(m.gid,40):null};
+    if(e.ra===null||e.rb===null){e.ra=null;e.rb=null;}
+    mids.add(id);matches.push(e);
+  });
+  const order={};
+  G.forEach(g=>{
+    const ids=Tm.filter(x=>x.g===g.id).map(x=>x.id),src2=o.order&&Array.isArray(o.order[g.id])?o.order[g.id]:[];
+    const ord=src2.filter((id,i)=>ids.includes(id)&&src2.indexOf(id)===i);
+    if(ord.length) order[g.id]=ord;
+  });
+  return {id:str(o.id,40)||uid(),name:str(o.name,40)||'Turnier',date:normDate(o.date),start:normTime(o.start),
+    dur:clamp(parseInt(o.dur,10)||10,1,120),pause:clamp(isNaN(parseInt(o.pause,10))?5:parseInt(o.pause,10),0,60),fields:clamp(parseInt(o.fields,10)||2,1,8),
+    tie:o.tie==='direct'?'direct':'diff',semis:o.semis!==false,own:typeof o.own==='string'&&T2.has(o.own)?o.own:null,
+    groups:G,teams:Tm,order,matches};
+}
+function normalizeTournaments(a){
+  const out=[],seen=new Set();
+  (Array.isArray(a)?a:[]).slice(0,10).forEach(x=>{
+    const t=normalizeTournament(x);
+    if(!t||seen.has(t.id)) return;
+    seen.add(t.id);out.push(t);
+  });
+  return out;
+}
+/* Tabelle einer Gruppe. results: Spiel-id -> {a,b}. Rückgabe: Zeilen in Reihenfolge; tied = noch gleichauf (entscheidet die Reihenfolge der Auslosung) */
+function groupStandings(tour,gr,results){
+  const rows={};
+  gr.teams.forEach(id=>rows[id]={id,name:(tour.teams.find(x=>x.id===id)||{}).name||'?',g:gr.id,sp:0,s:0,u:0,n:0,gf:0,ga:0,gd:0,pts:0,tied:false});
+  const played=[];
+  tour.matches.forEach(m=>{
+    if(m.k!=='g'||m.g!==gr.id) return;
+    const r=results[m.id];
+    if(!r) return;
+    const A=rows[m.a.id],B=rows[m.b.id];
+    if(!A||!B) return;
+    played.push({A:m.a.id,B:m.b.id,a:r.a,b:r.b});
+    A.sp++;B.sp++;A.gf+=r.a;A.ga+=r.b;B.gf+=r.b;B.ga+=r.a;
+    if(r.a>r.b){A.s++;B.n++;A.pts+=3;}else if(r.a<r.b){B.s++;A.n++;B.pts+=3;}else{A.u++;B.u++;A.pts++;B.pts++;}
+  });
+  Object.keys(rows).forEach(id=>{rows[id].gd=rows[id].gf-rows[id].ga;});
+  /* direkter Vergleich: Tabelle nur aus den Spielen der gleichauf liegenden Mannschaften */
+  const direct=list=>{
+    const set=new Set(list.map(x=>x.id)),mini={};
+    list.forEach(x=>mini[x.id]={pts:0,gd:0,gf:0});
+    played.forEach(p=>{
+      if(!set.has(p.A)||!set.has(p.B)) return;
+      const a=mini[p.A],b=mini[p.B];
+      a.gf+=p.a;b.gf+=p.b;a.gd+=p.a-p.b;b.gd+=p.b-p.a;
+      if(p.a>p.b) a.pts+=3;else if(p.a<p.b) b.pts+=3;else{a.pts++;b.pts++;}
+    });
+    return x=>mini[x.id].pts*1e6+(mini[x.id].gd+1000)*1e3+mini[x.id].gf;
+  };
+  const C={pts:()=>x=>x.pts,gd:()=>x=>x.gd,gf:()=>x=>x.gf,direct};
+  const crit=(tour.tie==='direct'?['pts','direct','gd','gf']:['pts','gd','gf','direct']).map(k=>C[k]);
+  const rank=(list,cs)=>{
+    if(list.length===1) return [{x:list[0],tied:false}];
+    if(!cs.length) return list.map(x=>({x,tied:true}));
+    const f=cs[0](list),parts=[];
+    list.slice().sort((a,b)=>f(b)-f(a)).forEach(x=>{const g=parts[parts.length-1];if(g&&f(g[0])===f(x)) g.push(x);else parts.push([x]);});
+    return [].concat(...parts.map(g=>rank(g,cs.slice(1))));
+  };
+  const ord=(tour.order&&tour.order[gr.id])||[];
+  const ix=id=>{const i=ord.indexOf(id);return i>=0?i:1000+gr.teams.indexOf(id);};
+  const ranked=rank(gr.teams.map(id=>rows[id]),crit);
+  /* gleichauf: die festgelegte Reihenfolge (Auslosung) entscheidet, sonst die Reihenfolge der Anmeldung */
+  const out=[];
+  let i=0;
+  while(i<ranked.length){
+    let j=i;
+    if(ranked[i].tied){while(j+1<ranked.length&&ranked[j+1].tied&&sameKey(ranked[i].x,ranked[j+1].x,crit,ranked)) j++;}
+    const run=ranked.slice(i,j+1);
+    if(run.length>1) run.sort((p,q)=>ix(p.x.id)-ix(q.x.id));
+    run.forEach(r=>{r.x.tied=r.tied&&run.length>1;out.push(r.x);});
+    i=j+1;
+  }
+  out.forEach((x,k)=>{x.rank=k+1;});
+  return out;
+}
+/* zwei Zeilen gelten als gleichauf, wenn Punkte, Tordifferenz und Tore gleich sind (der direkte Vergleich hat sie nicht getrennt) */
+const sameKey=(a,b)=>a.pts===b.pts&&a.gd===b.gd&&a.gf===b.gf;
+/* Alles Berechnete eines Turniers. gameOf(id) liefert {us,them} eines Spiels der App oder null. */
+function tourState(tour,gameOf){
+  const groups=tourGroups(tour),teamName={},gname={},byId={};
+  tour.teams.forEach(x=>teamName[x.id]=x.name);
+  groups.forEach(g=>gname[g.id]=g.name);
+  tour.matches.forEach(m=>byId[m.id]=m);
+  const own=tour.own,res={},sides={},info={};
+  const resultOf=(m,ia,ib)=>{
+    const G=m.gid&&gameOf?gameOf(m.gid):null;
+    if(G&&isNum(G.us)&&isNum(G.them)&&own&&ia!==ib&&(ia===own||ib===own)) return ia===own?{a:G.us,b:G.them}:{a:G.them,b:G.us};
+    return isNum(m.ra)&&isNum(m.rb)?{a:m.ra,b:m.rb}:null;
+  };
+  tour.matches.forEach(m=>{
+    if(m.k!=='g') return;
+    sides[m.id]={a:{id:m.a.id,final:true,name:teamName[m.a.id],text:teamName[m.a.id]},b:{id:m.b.id,final:true,name:teamName[m.b.id],text:teamName[m.b.id]}};
+    res[m.id]=resultOf(m,m.a.id,m.b.id);
+  });
+  const stand={};
+  groups.forEach(g=>{
+    const rows=groupStandings(tour,g,res),ms=tour.matches.filter(m=>m.k==='g'&&m.g===g.id);
+    stand[g.id]={id:g.id,name:g.name,rows,done:ms.length>0&&ms.every(m=>res[m.id]),played:ms.filter(m=>res[m.id]).length,total:ms.length};
+  });
+  const win={};
+  const winnerOf=m=>{
+    const r=res[m.id];
+    if(!r) return null;
+    return r.a>r.b?'a':r.b>r.a?'b':(m.pen==='a'||m.pen==='b'?m.pen:null);
+  };
+  const resolve=src=>{
+    if(src.t==='team') return {id:src.id,final:true,name:teamName[src.id],text:teamName[src.id]};
+    if(src.t==='rank'){
+      const st=stand[src.g],row=st&&st.rows[src.r-1],ph=src.r+'. '+(gname[src.g]||'Gruppe');
+      return {id:row?row.id:null,final:!!(row&&st.done),name:row&&st.done?row.name:null,prov:row&&!st.done&&st.played>0?row.name:null,text:ph};
+    }
+    const mm=byId[src.m],ph=(src.t==='win'?'Sieger ':'Verlierer ')+(mm?(mm.label||'Spiel'):'?'),w=mm?win[mm.id]:null;
+    if(!w) return {id:null,final:false,name:null,prov:null,text:ph};
+    const sd=sides[mm.id],id=(src.t==='win')===(w==='a')?sd.a.id:sd.b.id;
+    return {id,final:true,name:teamName[id],text:ph};
+  };
+  tour.matches.forEach(m=>{
+    if(m.k!=='k') return;
+    const a=resolve(m.a),b=resolve(m.b);
+    sides[m.id]={a,b};
+    res[m.id]=a.final&&b.final&&a.id&&b.id&&a.id!==b.id?resultOf(m,a.id,b.id):null;
+    win[m.id]=winnerOf(m);
+  });
+  tour.matches.forEach(m=>{
+    if(m.k==='g') win[m.id]=winnerOf(m);
+    const s=sides[m.id];
+    info[m.id]={a:s.a,b:s.b,res:res[m.id],win:win[m.id],final:!!(s.a.final&&s.b.final),
+      own:!!(own&&((s.a.final&&s.a.id===own)||(s.b.final&&s.b.id===own))),
+      needPen:!!(m.k==='k'&&res[m.id]&&res[m.id].a===res[m.id].b&&!win[m.id])};
+  });
+  /* Endplatzierung aus den Spielen um Platz n; bei nur einer Gruppe aus der Tabelle */
+  const ranking=[];
+  tour.matches.forEach(m=>{
+    if(m.k!=='k'||m.place===null) return;
+    const w=win[m.id];
+    if(!w) return;
+    const s=sides[m.id],wi=w==='a'?s.a.id:s.b.id,li=w==='a'?s.b.id:s.a.id;
+    ranking.push({place:m.place,id:wi,name:teamName[wi]},{place:m.place+1,id:li,name:teamName[li]});
+  });
+  if(!tour.matches.some(m=>m.k==='k')&&groups.length===1&&stand[groups[0].id].done) stand[groups[0].id].rows.forEach(r=>ranking.push({place:r.rank,id:r.id,name:r.name}));
+  ranking.sort((p,q)=>p.place-q.place);
+  const total=tour.matches.length,done=tour.matches.filter(m=>info[m.id].res&&(m.k==='g'||info[m.id].win)).length;
+  return {stand,info,res,ranking,total,done,teamName};
+}
+/* Zeitplan: Runden nacheinander, je Runde höchstens tour.fields Spiele gleichzeitig */
+function tourSchedule(tour){
+  const slots={},rounds=[];
+  const keys=[];
+  tour.matches.forEach(m=>{if(!keys.some(k=>k.k===m.k&&k.r===m.r)) keys.push({k:m.k,r:m.r});});
+  keys.sort((p,q)=>(p.k===q.k?0:p.k==='g'?-1:1)||p.r-q.r);
+  let t=tour.start?parseInt(tour.start.slice(0,2),10)*60+parseInt(tour.start.slice(3),10):null,slot=0;
+  keys.forEach(kr=>{
+    const ms=tour.matches.filter(m=>m.k===kr.k&&m.r===kr.r),first=t;
+    for(let i=0;i<ms.length;i+=tour.fields){
+      ms.slice(i,i+tour.fields).forEach((m,j)=>{slots[m.id]={time:t===null?'':hhmm(t),field:j+1,slot};});
+      slot++;
+      if(t!==null) t+=tour.dur+tour.pause;
+    }
+    rounds.push({k:kr.k,r:kr.r,label:kr.k==='g'?'Runde '+kr.r:'Endrunde '+kr.r,time:first===null?'':hhmm(first),ids:ms.map(m=>m.id)});
+  });
+  return {slots,rounds};
+}
+/* Text für Teilen/Kopieren */
+function tourText(tour,st){
+  const sc=tourSchedule(tour),o=[tour.name.toUpperCase()];
+  if(tour.date) o.push(tour.date.slice(8)+'.'+tour.date.slice(5,7)+'.'+tour.date.slice(0,4));
+  const line=m=>{
+    const i=st.info[m.id],r=i.res,sl=sc.slots[m.id];
+    return (sl.time?sl.time+' ':'')+(m.k==='k'?m.label+': ':'')+(i.a.name||i.a.text)+' – '+(i.b.name||i.b.text)+(r?'  '+r.a+':'+r.b+(m.k==='k'&&r.a===r.b&&i.win?' (n. 7m '+(i.win==='a'?i.a.name:i.b.name)+')':''):'');
+  };
+  tourGroups(tour).forEach(g=>{
+    o.push('','TABELLE '+g.name.toUpperCase());
+    st.stand[g.id].rows.forEach(r=>o.push(r.rank+'. '+r.name+'  '+r.sp+' Sp  '+r.gf+':'+r.ga+'  '+(r.gd>0?'+':'')+r.gd+'  '+r.pts+' Pkt'));
+  });
+  sc.rounds.forEach(rd=>{
+    o.push('',rd.label.toUpperCase()+(rd.time?' ab '+rd.time:''));
+    rd.ids.forEach(id=>o.push(line(tour.matches.find(m=>m.id===id))));
+  });
+  if(st.ranking.length){o.push('','ENDPLATZIERUNG');st.ranking.forEach(r=>o.push(r.place+'. '+r.name));}
+  return o.join('\n');
+}
+
+/* ---------- CSV (Semikolon, für Excel und Numbers) ---------- */
+const csvCell=v=>{
+  let s=v===null||v===undefined?'':typeof v==='number'?String(v).replace('.',','):String(v);
+  if(typeof v==='string'&&/^[=+\-@]/.test(s)) s="'"+s;      /* keine Formeln aus Namen */
+  return /[";\r\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;
+};
+const csvText=rows=>rows.map(r=>r.map(csvCell).join(';')).join('\r\n');
+const csvDate=d=>d?d.slice(8)+'.'+d.slice(5,7)+'.'+d.slice(0,4):'';
+const csvMin=sec=>Math.round(sec/6)/10;
+function csvKader(team){
+  const rows=[['Name','Nr'].concat(team.positions.map(p=>'Bewertung '+p.name))];
+  team.players.forEach(p=>rows.push([p.name,p.num===''?'':Number(p.num)].concat(team.positions.map(q=>Number.isInteger(p.ratings[q.id])?p.ratings[q.id]:''))));
+  return csvText(rows);
+}
+function csvSpielzeit(team,now){
+  const S=teamStats(team,'played',now),y=new Date(now===undefined?Date.now():now).getFullYear();
+  const head=['Name','Nr','Spiele','Minuten gesamt','Anteil der Spielzeit in %','Tore','Eigentore'].concat(S.used.map(({g})=>g.name+(g.date?' ('+csvDate(g.date)+')':'')));
+  const rows=[head];
+  S.rows.forEach(r=>rows.push([r.p.name,r.p.num===''?'':Number(r.p.num),r.games,csvMin(r.sec),Math.round(r.share*100),r.goals,r.own||0]
+    .concat(S.used.map(({s})=>s.per[r.id]?csvMin(s.per[r.id].sec):''))));
+  return csvText(rows);
+}
+function csvSpiele(team){
+  const rows=[['Spiel','Datum','Uhrzeit','Status','Tore wir','Tore Gegner','Ergebnis','Spielform','Abschnitte']];
+  gameList(team).forEach(g=>rows.push([g.name,csvDate(g.date),g.time,gameStatus(g),g.us===null?'':g.us,g.them===null?'':g.them,
+    g.us!==null&&g.them!==null?(g.us>g.them?'Sieg':g.us<g.them?'Niederlage':'Unentschieden'):'',(g.live&&g.live.field||g.match.field)+'+1',(g.live&&g.live.periods||g.match.periods)+' x '+(g.live&&g.live.minutes||g.match.minutes)+' Min']));
+  return csvText(rows);
+}
+function csvTore(team){
+  const rows=[['Spiel','Datum','Minute','Art','Wer','Nummer Gegner']],nm=id=>{const p=team.players.find(x=>x.id===id);return p?p.name:'';};
+  gameList(team).forEach(g=>goalsSorted(g).forEach(({e})=>rows.push([g.name,csvDate(g.date),goalLabel(e)===null?'':goalLabel(e),
+    e.k==='us'?(e.og?'Eigentor des Gegners':'Tor'):(e.og?'Eigentor von uns':'Gegentor'),e.k==='us'&&!e.og||e.k==='them'&&e.og?nm(e.p):'',isNum(e.n)?e.n:''])));
+  return csvText(rows);
+}
+function csvTurnierPlan(tour,st){
+  const sc=tourSchedule(tour),rows=[['Runde','Uhrzeit','Feld','Gruppe oder Spiel','Mannschaft A','Mannschaft B','Tore A','Tore B','Sieger nach Elfmeterschießen']];
+  sc.rounds.forEach(rd=>rd.ids.forEach(id=>{
+    const m=tour.matches.find(x=>x.id===id),i=st.info[id],sl=sc.slots[id],r=i.res;
+    rows.push([rd.label,sl.time,sl.field,m.k==='g'?(tour.groups.find(g=>g.id===m.g)||{}).name:m.label,tourSideText(i.a),tourSideText(i.b),r?r.a:'',r?r.b:'',
+      m.k==='k'&&r&&r.a===r.b&&i.win?(i.win==='a'?tourSideText(i.a):tourSideText(i.b)):'']);
+  }));
+  return csvText(rows);
+}
+function csvTurnierTabellen(tour,st){
+  const rows=[['Gruppe','Platz','Mannschaft','Spiele','Siege','Unentschieden','Niederlagen','Tore','Gegentore','Tordifferenz','Punkte']];
+  tourGroups(tour).forEach(g=>st.stand[g.id].rows.forEach(r=>rows.push([g.name,r.rank,r.name,r.sp,r.s,r.u,r.n,r.gf,r.ga,r.gd,r.pts])));
+  if(st.ranking.length){rows.push([],['Endplatzierung','Platz','Mannschaft']);st.ranking.forEach(r=>rows.push(['',r.place,r.name]));}
+  return csvText(rows);
+}
+const tourSideText=s=>s.final&&s.name?s.name:s.text;
+
 function normalizeTeam(o){
   if(!o||typeof o!=='object') return null;
-  const t={id:str(o.id,40)||uid(),name:str(o.name,40)||'Meine Mannschaft',positions:[],players:[],formations:[],pitch:{},layouts:{},live:null,match:null,cur:null,games:[],updatedAt:Number(o.updatedAt)||0};
+  const t={id:str(o.id,40)||uid(),name:str(o.name,40)||'Meine Mannschaft',positions:[],players:[],formations:[],pitch:{},layouts:{},live:null,match:null,cur:null,games:[],tournaments:normalizeTournaments(o.tournaments),updatedAt:Number(o.updatedAt)||0};
   const seen=new Set();
   (Array.isArray(o.positions)?o.positions:[]).forEach(p=>{
     if(!p||typeof p!=='object') return;
@@ -1158,9 +1532,10 @@ function demoTeam(){
 /* ---------- Zustand und Speicher ---------- */
 const LS_KEY='aufstellung.v1';
 const state={teams:[],activeId:null,tomb:[]};
-const ui={tab:'spieltag',report:null,period:0,setupOpen:true,stale:false,edit:false,goal:null,refocus:null,statMode:'played',statSort:'viel'};
+const ui={tab:'spieltag',report:null,tour:{id:null,sub:'plan',only:false},period:0,setupOpen:true,stale:false,edit:false,goal:null,refocus:null,statMode:'played',statSort:'viel'};
 const sync={state:'local'};
-let dbApi=null,dbUid=null;const saveTimers={};
+let dbApi=null,dbUid=null,dlApi=null;const saveTimers={};
+try{if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(d=>{dlApi=d||null;},()=>{});}catch(e){}
 const $=(s,r)=>(r||document).querySelector(s);
 const T=()=>state.teams.find(t=>t.id===state.activeId)||state.teams[0];
 const MODE_LABEL={fair:'Gleiche Spielzeit',balanced:'Ausgewogen',skill:'Nach Können'};
@@ -2403,6 +2778,384 @@ function viewReport(t,r){
   return root;
 }
 
+/* ---------- Ansicht: Turnier ---------- */
+const curTour=t=>{
+  const a=t.tournaments||[];
+  return a.find(x=>x.id===ui.tour.id)||a[0]||null;
+};
+const tourGameOf=t=>{const gl=gameList(t);return id=>{const g=gl.find(x=>x.id===id);return g?{us:g.us,them:g.them}:null;};};
+function updTour(tid,fn){commit(t=>{const x=(t.tournaments||[]).find(q=>q.id===tid);if(x) fn(x,t);});}
+async function shareTour(tour,st){
+  const text=tourText(tour,st);
+  if(navigator.share){
+    try{await navigator.share({title:tour.name,text});return;}
+    catch(e){if(e&&e.name==='AbortError') return;}
+  }
+  copyOut(text,'Turnierplan');
+}
+function matchRow(tour,st,sc,m){
+  const i=st.info[m.id],sl=sc.slots[m.id],r=i.res;
+  const nm=(s)=>h('span',{class:'tnm'},tourSideText(s),!s.final&&s.prov?h('small',{}, ' · aktuell '+s.prov):null);
+  const wA=i.win==='a'?' w':'',wB=i.win==='b'?' w':'';
+  const meta=m.k==='g'?(tour.groups.find(g=>g.id===m.g)||{}).name:m.label;
+  const score=r?r.a+' : '+r.b:'– : –';
+  const aria=(meta||'')+': '+tourSideText(i.a)+' gegen '+tourSideText(i.b)+(r?', '+score:', noch kein Ergebnis')+(sl.time?', '+sl.time+' Uhr':'')+', Feld '+sl.field;
+  return h('li',{},h('button',{class:'tog'+(i.own?' own':''),type:'button','aria-label':aria,onclick:()=>openMatchSheet(tour.id,m.id)},
+    h('span',{class:'tot'},sl.time||'Feld '+sl.field,h('small',{},sl.time?'Feld '+sl.field:'')),
+    h('span',{class:'ton'},h('span',{class:'tol'+wA},nm(i.a)),h('span',{class:'tol'+wB},nm(i.b)),h('small',{},meta||'')),
+    h('span',{class:'tos'+(r?'':' off')},score,i.needPen?h('small',{},'7m offen'):(r&&r.a===r.b&&i.win?h('small',{},'n. 7m'):null))));
+}
+function viewTurnier(t){
+  const root=h('div',{});
+  if(t.demo) root.append(demoBanner());
+  const tours=t.tournaments||[],tour=curTour(t);
+  if(!tour){
+    root.append(h('h2',{class:'lab',style:'margin-top:4px'},'Turnier'),
+      h('p',{},'Plane ein Turnier mit Gruppen, Rundenplan, Tabellen und einer Endrunde. Beispiel: 2 Gruppen mit je 5 Teams, danach Halbfinale, Spiele um Platz 9, 7, 5, 3 und das Finale.'),
+      h('p',{class:'mute small'},'Eure eigenen Spiele legst du daraus als normale Spiele an, mit Aufstellung, Spieluhr, Toren und Spielbericht. Das Ergebnis wandert in die Tabelle.'),
+      h('button',{class:'btn wide',type:'button',onclick:()=>openTourSetup(null)},'Turnier anlegen'));
+    return root;
+  }
+  const gl=gameList(t),st=tourState(tour,tourGameOf(t)),sc=tourSchedule(tour),y=new Date().getFullYear();
+  if(tours.length>1) root.append(h('div',{class:'chips',style:'margin-bottom:10px'},tours.map(x=>
+    h('button',{class:'chip',type:'button','aria-pressed':String(x.id===tour.id),onclick:()=>{ui.tour.id=x.id;render();}},x.name))));
+  const meta=[tour.date?fmtGameDate({date:tour.date,time:''},y):null,tour.teams.length+' Teams in '+tour.groups.length+(tour.groups.length===1?' Gruppe':' Gruppen'),
+    tour.start?'ab '+tour.start+' Uhr':null].filter(Boolean).join(' · ');
+  root.append(h('h2',{class:'rep-t',style:'margin-top:2px'},tour.name),h('p',{class:'mute small',style:'margin:2px 0 0'},meta),
+    h('p',{class:'mute small',style:'margin:2px 0 10px'},st.done+' von '+st.total+' Spielen gespielt'));
+  root.append(h('div',{class:'row wrap',style:'margin-bottom:12px'},
+    h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTourSetup(tour.id)},'Einstellungen'),
+    h('button',{class:'btn ghost sm',type:'button',onclick:()=>shareTour(tour,st)},navigator.share?'Teilen':'Plan kopieren'),
+    h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTourSetup(null)},'Neues Turnier')));
+  const subs=[['plan','Spielplan'],['table','Tabellen'],['ko','Endrunde']];
+  root.append(h('div',{class:'chips tosub',role:'tablist'},subs.map(o=>h('button',{class:'chip',type:'button',role:'tab','aria-selected':String(ui.tour.sub===o[0]),'aria-pressed':String(ui.tour.sub===o[0]),onclick:()=>{ui.tour.sub=o[0];render();}},o[1]))));
+  const own=tour.own;
+  if(ui.tour.sub==='plan'){
+    const next=own?sc.rounds.reduce((a,rd)=>a.concat(rd.ids),[]).map(id=>tour.matches.find(m=>m.id===id)).find(m=>st.info[m.id].own&&!st.info[m.id].res):null;
+    if(next){
+      const i=st.info[next.id],sl=sc.slots[next.id],opp=i.a.id===own?i.b:i.a;
+      root.append(h('div',{class:'tonext'},h('span',{class:'legend'},'Euer nächstes Spiel'),
+        h('b',{},(sl.time?sl.time+' Uhr · ':'')+'Feld '+sl.field+' · gegen '+tourSideText(opp)),
+        h('small',{},next.k==='g'?(tour.groups.find(g=>g.id===next.g)||{}).name+' · Runde '+next.r:next.label)));
+    }else if(own&&st.done>=st.total&&st.total>0) root.append(h('p',{class:'mute small'},'Alle Spiele sind gespielt.'));
+    if(own) root.append(h('div',{class:'chips',style:'margin:10px 0 0'},h('button',{class:'chip',type:'button','aria-pressed':String(!!ui.tour.only),onclick:()=>{ui.tour.only=!ui.tour.only;render();}},'Nur unsere Spiele')));
+    let shown=0;
+    sc.rounds.forEach(rd=>{
+      const ms=rd.ids.map(id=>tour.matches.find(m=>m.id===id)).filter(m=>!ui.tour.only||st.info[m.id].own);
+      if(!ms.length) return;
+      shown+=ms.length;
+      root.append(h('h2',{class:'lab tor'},rd.label,h('span',{class:'n'},rd.time?'ab '+rd.time+' Uhr':'')));
+      root.append(h('ul',{class:'togames'},ms.map(m=>matchRow(tour,st,sc,m))));
+    });
+    if(!shown) root.append(h('p',{class:'mute small'},'Hier steht noch nichts. In der Endrunde kommen eure Spiele dazu, sobald die Gruppen entschieden sind.'));
+  }else if(ui.tour.sub==='table'){
+    tourGroups(tour).forEach(g=>{
+      const S=st.stand[g.id];
+      root.append(h('h2',{class:'lab tor'},g.name,h('span',{class:'n'},S.played+' von '+S.total+' Spielen')));
+      const tb=h('div',{class:'tostb',role:'table','aria-label':'Tabelle '+g.name});
+      tb.append(h('div',{class:'tostr hd',role:'row'},['#','Team','Sp','Tore','Diff','Pkt'].map(x=>h('span',{role:'columnheader'},x))));
+      S.rows.forEach(r=>tb.append(h('div',{class:'tostr'+(r.id===tour.own?' own':''),role:'row'},
+        h('span',{},String(r.rank)+(r.tied&&S.done?'=':'')),h('span',{class:'tonm'},r.name),h('span',{},String(r.sp)),h('span',{},r.gf+':'+r.ga),h('span',{},(r.gd>0?'+':'')+r.gd),h('b',{},String(r.pts)))));
+      root.append(tb);
+      if(S.done&&S.rows.some(r=>r.tied)) root.append(h('div',{class:'tonote'},h('span',{},'Gleichstand: „=“ heißt, die Plätze sind nicht entschieden.'),
+        h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTieOrder(tour.id,g.id)},'Reihenfolge festlegen')));
+    });
+    root.append(h('p',{class:'mute small',style:'margin-top:12px'},'Sieg 3 Punkte, Unentschieden 1 Punkt. Bei Gleichstand: '+(tour.tie==='direct'?'direkter Vergleich, Tordifferenz, erzielte Tore.':'Tordifferenz, erzielte Tore, direkter Vergleich.')));
+  }else{
+    const ks=tour.matches.filter(m=>m.k==='k');
+    if(!ks.length) root.append(h('p',{class:'mute small'},tour.groups.length===2?'Es gibt noch keine Endrunde.':'Für '+tour.groups.length+(tour.groups.length===1?' Gruppe':' Gruppen')+' gibt es keine automatische Endrunde. Du kannst sie unter „Endrunde bearbeiten“ selbst anlegen.'));
+    sc.rounds.filter(rd=>rd.k==='k').forEach(rd=>{
+      root.append(h('h2',{class:'lab tor'},rd.label,h('span',{class:'n'},rd.time?'ab '+rd.time+' Uhr':'')));
+      root.append(h('ul',{class:'togames'},rd.ids.map(id=>matchRow(tour,st,sc,tour.matches.find(m=>m.id===id)))));
+    });
+    if(st.ranking.length){
+      root.append(h('h2',{class:'lab tor'},'Endplatzierung'));
+      root.append(h('ol',{class:'torank'},st.ranking.map(r=>h('li',{class:r.id===tour.own?'own':null,value:r.place},h('b',{},r.place+'.'),h('span',{},r.name)))));
+    }
+    root.append(h('div',{class:'row wrap',style:'margin-top:16px'},h('button',{class:'btn ghost sm',type:'button',onclick:()=>openKoEditor(tour.id)},'Endrunde bearbeiten')));
+  }
+  return root;
+}
+
+/* ---------- Turnier anlegen und einstellen ---------- */
+function openTourSetup(tid){
+  const t0=T(),edit=tid?(t0.tournaments||[]).find(x=>x.id===tid):null;
+  if(tid&&!edit) return;
+  if(!edit&&(t0.tournaments||[]).length>=10){toast('Mehr als 10 Turniere gehen nicht. Lösche ein altes.');return;}
+  const mkTeams=(g,n)=>{const a=[];for(let i=0;i<n;i++) a.push({name:''});return a;};
+  const D=edit?{name:edit.name,date:edit.date,start:edit.start,dur:edit.dur,pause:edit.pause,fields:edit.fields,tie:edit.tie,semis:edit.semis,
+      groups:edit.groups.map(g=>({id:g.id,name:g.name,teams:edit.teams.filter(x=>x.g===g.id).map(x=>({id:x.id,name:x.name}))})),
+      own:edit.own}
+    :{name:'',date:'',start:'',dur:10,pause:5,fields:2,tie:'diff',semis:true,
+      groups:['Gruppe A','Gruppe B'].map(n=>({name:n,teams:mkTeams(n,5)})),own:'0:0'};
+  if(!edit) D.groups[0].teams[0].name=t0.name;
+  const ownKey=(gi,i)=>gi+':'+i;
+  openSheet(edit?'Turnier einstellen':'Turnier anlegen',(b,close)=>{
+    const draw=()=>{
+      const inp=(id,label,type,val,fn,extra)=>h('div',{},h('label',{for:id,class:'legend'},label),h('input',Object.assign({class:'inp',id,type,value:String(val),autocomplete:'off',oninput:e=>fn(e.target.value)},extra||{})));
+      const chips=(arr,cur,fn)=>h('div',{class:'chips'},arr.map(o=>h('button',{class:'chip',type:'button','aria-pressed':String(cur===o[0]),onclick:()=>{fn(o[0]);draw();}},o[1])));
+      const msg=h('p',{class:'msg',role:'alert'});
+      const kids=[];
+      kids.push(h('div',{class:'fld'},h('label',{class:'fl',for:'tName'},'Name des Turniers'),
+        h('input',{class:'inp',id:'tName',type:'text',maxlength:40,value:D.name,placeholder:'z. B. Pfingstturnier',autocapitalize:'words',oninput:e=>{D.name=e.target.value;}})));
+      kids.push(h('div',{class:'nrrow'},inp('tDate','Datum','date',D.date,v=>{D.date=v;}),inp('tStart','Erstes Spiel um','time',D.start,v=>{D.start=v;})));
+      kids.push(h('div',{class:'nrrow3'},
+        inp('tDur','Spielzeit (Min)','number',D.dur,v=>{D.dur=v;},{inputmode:'numeric',min:'1',max:'120'}),
+        inp('tPause','Pause (Min)','number',D.pause,v=>{D.pause=v;},{inputmode:'numeric',min:'0',max:'60'}),
+        inp('tFields','Felder','number',D.fields,v=>{D.fields=v;},{inputmode:'numeric',min:'1',max:'8'})));
+      kids.push(h('p',{class:'mute small',style:'margin:6px 0 0'},'So viele Spiele laufen gleichzeitig. Daraus entstehen die Uhrzeiten im Spielplan. Ohne „Erstes Spiel um“ gibt es keine Uhrzeiten.'));
+      kids.push(h('div',{class:'fld',style:'margin-top:14px'},h('span',{class:'fl'},'Gleichstand in der Tabelle ',h('span',{},'wer vorn liegt')),
+        chips([['diff','Tordifferenz zuerst'],['direct','Direkter Vergleich zuerst']],D.tie,v=>{D.tie=v;})));
+      if(!edit||D.groups.length===2) kids.push(h('div',{class:'fld'},h('span',{class:'fl'},'Endrunde bei 2 Gruppen ',h('span',{},'Halbfinale für die Ersten und Zweiten')),
+        chips([[true,'Mit Halbfinale'],[false,'Direkt um alle Plätze']],D.semis,v=>{D.semis=v;})));
+      if(!edit){
+        kids.push(h('div',{class:'fld'},h('span',{class:'fl'},'Gruppen'),
+          chips([1,2,3,4].map(n=>[n,String(n)]),D.groups.length,n=>{
+            while(D.groups.length<n) D.groups.push({name:'Gruppe '+'ABCD'[D.groups.length],teams:mkTeams(0,5)});
+            D.groups.length=n;
+            const k=D.own.split(':');if(+k[0]>=n) D.own='0:0';
+          })));
+      }
+      kids.push(h('p',{class:'legend',style:'margin:14px 0 4px'},'Mannschaften und Gruppen'));
+      D.groups.forEach((g,gi)=>{
+        const head=h('div',{class:'togh'},h('input',{class:'inp',type:'text',maxlength:20,value:g.name,'aria-label':'Name der Gruppe '+(gi+1),oninput:e=>{g.name=e.target.value;}}));
+        if(!edit) head.append(h('div',{class:'tostp'},
+          h('button',{class:'btn ghost sm',type:'button','aria-label':'Ein Team weniger in '+g.name,disabled:g.teams.length<=2?true:null,onclick:()=>{g.teams.pop();if(D.own.startsWith(gi+':')&&+D.own.split(':')[1]>=g.teams.length) D.own='0:0';draw();}},'−'),
+          h('b',{'aria-live':'polite'},g.teams.length+' Teams'),
+          h('button',{class:'btn ghost sm',type:'button','aria-label':'Ein Team mehr in '+g.name,disabled:g.teams.length>=8?true:null,onclick:()=>{g.teams.push({name:''});draw();}},'+')));
+        kids.push(head);
+        g.teams.forEach((x,i)=>kids.push(h('div',{class:'togt'},
+          h('input',{class:'inp',type:'text',maxlength:24,value:x.name,placeholder:'Team '+'ABCD'[gi]+(i+1),'aria-label':'Name von Team '+(i+1)+' in '+g.name,oninput:e=>{x.name=e.target.value;}}),
+          h('button',{class:'chip',type:'button','aria-pressed':String(edit?edit.own===x.id:D.own===ownKey(gi,i)),'aria-label':'Das ist unsere Mannschaft',onclick:()=>{if(edit) D.own=x.id;else D.own=ownKey(gi,i);draw();}},'Wir'))));
+      });
+      kids.push(msg);
+      const row=h('div',{class:'row wrap',style:'margin-top:16px'});
+      const save=()=>{
+        const dur=parseInt(D.dur,10),pause=parseInt(D.pause,10),fields=parseInt(D.fields,10);
+        if(!(dur>=1&&dur<=120)||!(pause>=0&&pause<=60)||!(fields>=1&&fields<=8)){msg.textContent='Spielzeit 1 bis 120, Pause 0 bis 60 und Felder 1 bis 8 Minuten bzw. Stück.';return;}
+        if(edit){
+          const own=D.own&&edit.teams.some(x=>x.id===D.own)?D.own:null;
+          updTour(edit.id,x=>{
+            x.name=str(D.name,40)||x.name;x.date=normDate(D.date);x.start=normTime(D.start);x.dur=dur;x.pause=pause;x.fields=fields;x.tie=D.tie;x.semis=D.semis;x.own=own;
+            D.groups.forEach(g=>{const G=x.groups.find(q=>q.id===g.id);if(G) G.name=str(g.name,20)||G.name;g.teams.forEach(tm=>{const T3=x.teams.find(q=>q.id===tm.id);if(T3) T3.name=str(tm.name,24)||T3.name;});});
+          });
+          close();toast('Turnier gespeichert.');
+        }else{
+          const k=D.own.split(':').map(Number);
+          const tour=buildTournament({name:D.name,date:D.date,start:D.start,dur,pause,fields,tie:D.tie,semis:D.semis,
+            groups:D.groups.map((g,gi)=>({name:g.name,teams:g.teams.map((x,i)=>({name:x.name,own:gi===k[0]&&i===k[1]}))}))});
+          if(!tour){msg.textContent='Jede Gruppe braucht mindestens zwei Teams.';return;}
+          commit(tt=>{tt.tournaments=(tt.tournaments||[]).concat([tour]);});
+          ui.tour.id=tour.id;ui.tour.sub='plan';ui.tour.only=false;
+          close();toast('Turnier angelegt: '+tour.matches.filter(m=>m.k==='g').length+' Gruppenspiele'+(tour.matches.some(m=>m.k==='k')?' und '+tour.matches.filter(m=>m.k==='k').length+' Spiele in der Endrunde':'')+'.');
+        }
+      };
+      row.append(h('button',{class:'btn',type:'button',onclick:save},edit?'Speichern':'Turnier anlegen'));
+      if(edit) row.append(h('button',{class:'btn danger',type:'button',onclick:async()=>{
+        const ok=await ask('Turnier löschen?','„'+edit.name+'“ mit allen Ergebnissen wird gelöscht. Die angelegten Spiele bleiben in der App.','Löschen',true);
+        if(ok){commit(tt=>{tt.tournaments=(tt.tournaments||[]).filter(q=>q.id!==edit.id);});ui.tour.id=null;toast('Turnier gelöscht.');}else openTourSetup(edit.id);
+      }},'Turnier löschen'));
+      kids.push(row);
+      b.replaceChildren(...kids);
+    };
+    draw();
+  });
+}
+
+/* ---------- Ein Spiel des Turniers ---------- */
+function openMatchSheet(tid,mid){
+  const find=()=>{const t=T(),tour=(t.tournaments||[]).find(x=>x.id===tid),m=tour&&tour.matches.find(x=>x.id===mid);return tour&&m?{t,tour,m}:null;};
+  const f0=find();
+  if(!f0) return;
+  openSheet(f0.m.k==='g'?(f0.tour.groups.find(g=>g.id===f0.m.g)||{}).name+' · Runde '+f0.m.r:f0.m.label,(b,close)=>{
+    const draw=()=>{
+      const F=find();
+      if(!F){close();return;}
+      const {t,tour,m}=F,st=tourState(tour,tourGameOf(t)),sc=tourSchedule(tour),i=st.info[mid],sl=sc.slots[mid];
+      const nameA=tourSideText(i.a),nameB=tourSideText(i.b);
+      const kids=[h('p',{class:'mute small'},[sl.time?sl.time+' Uhr':null,'Feld '+sl.field,m.k==='k'&&m.place?'um Platz '+m.place:null].filter(Boolean).join(' · '))];
+      if(!i.final){
+        kids.push(h('div',{class:'tonext'},h('b',{},nameA+' gegen '+nameB),h('small',{},'Die Mannschaften stehen noch nicht fest. Sobald die davor liegenden Spiele gespielt sind, kannst du das Ergebnis eintragen.')));
+        if(i.a.prov||i.b.prov) kids.push(h('p',{class:'mute small'},'Aktuell würde es so aussehen: '+(i.a.final?nameA:(i.a.prov||nameA))+' gegen '+(i.b.final?nameB:(i.b.prov||nameB))+'.'));
+        b.replaceChildren(...kids);return;
+      }
+      const linked=m.gid&&gameList(t).find(g=>g.id===m.gid);
+      kids.push(h('p',{style:'margin:0 0 4px;font-weight:700'},nameA+' gegen '+nameB));
+      if(linked){
+        const us=linked.us,them=linked.them,ownIsA=i.a.id===tour.own;
+        kids.push(h('div',{class:'tonext'},h('span',{class:'legend'},'Verknüpftes Spiel'),h('b',{},linked.name),
+          h('small',{},us!==null&&them!==null?'Ergebnis aus dem Spiel: '+(ownIsA?us+' : '+them:them+' : '+us):'Noch kein Ergebnis im Spiel. Trage es dort ein (Reiter Live oder Statistik).')));
+        kids.push(h('div',{class:'row wrap',style:'margin:8px 0'},
+          h('button',{class:'btn',type:'button',onclick:()=>{
+            if(!linked.active&&gameLocked(T())){toast('Beende zuerst das laufende Spiel.');return;}
+            ui.tab=linked.live&&linked.live.status!=='ready'?'live':'spieltag';ui.edit=false;window.scrollTo(0,0);close();
+            if(linked.active) render();else gotoGame(linked.id);
+          }},'Spiel öffnen'),
+          h('button',{class:'btn ghost',type:'button',onclick:()=>{close();openGameResult(linked.id);}},'Ergebnis und Tore'),
+          h('button',{class:'btn ghost',type:'button',onclick:()=>{
+            updTour(tid,(x)=>{const mm=x.matches.find(q=>q.id===mid);if(mm&&us!==null&&them!==null){mm.ra=ownIsA?us:them;mm.rb=ownIsA?them:us;}if(mm) mm.gid=null;});draw();
+          }},'Verknüpfung lösen')));
+      }else{
+        const ra=h('input',{class:'inp',id:'mA',type:'number',inputmode:'numeric',min:'0',max:'99',step:'1',value:m.ra===null?'':String(m.ra),autocomplete:'off','aria-label':'Tore '+nameA});
+        const rb=h('input',{class:'inp',id:'mB',type:'number',inputmode:'numeric',min:'0',max:'99',step:'1',value:m.rb===null?'':String(m.rb),autocomplete:'off','aria-label':'Tore '+nameB});
+        const msg=h('p',{class:'msg',role:'alert'});
+        kids.push(h('div',{class:'rinp'},h('div',{},h('label',{for:'mA',class:'legend'},nameA),ra),h('span',{class:'colon','aria-hidden':'true'},':'),h('div',{},h('label',{for:'mB',class:'legend'},nameB),rb)),msg);
+        const save=()=>{
+          const a=ra.value.trim(),c=rb.value.trim();
+          if(a===''&&c===''){msg.textContent='Trage beide Zahlen ein oder lösche das Ergebnis.';return;}
+          if(a===''||c===''){msg.textContent='Trage beide Zahlen ein.';return;}
+          if(normScore(a)===null||normScore(c)===null){msg.textContent='Bitte ganze Zahlen von 0 bis 99.';return;}
+          const A=normScore(a),B=normScore(c);
+          updTour(tid,x=>{const mm=x.matches.find(q=>q.id===mid);if(!mm) return;mm.ra=A;mm.rb=B;if(A!==B||mm.k!=='k') mm.pen=null;});
+          if(m.k==='k'&&A===B){draw();toast('Unentschieden. Wähle den Sieger nach dem Elfmeterschießen.');}
+          else{close();toast('Ergebnis gespeichert.');}
+        };
+        kids.push(h('div',{class:'row wrap'},h('button',{class:'btn',type:'button',onclick:save},'Ergebnis speichern'),
+          h('button',{class:'btn ghost',type:'button',disabled:m.ra===null?true:null,onclick:()=>{updTour(tid,x=>{const mm=x.matches.find(q=>q.id===mid);if(mm){mm.ra=null;mm.rb=null;mm.pen=null;}});close();toast('Ergebnis gelöscht.');}},'Löschen')));
+        setTimeout(()=>{const e=document.getElementById('mA');if(e) e.focus();},60);
+      }
+      if(m.k==='k'&&i.res&&i.res.a===i.res.b){
+        kids.push(h('div',{class:'fld',style:'margin-top:14px'},h('span',{class:'fl'},'Sieger nach Elfmeterschießen'),
+          h('div',{class:'chips'},[['a',nameA],['b',nameB]].map(o=>h('button',{class:'chip',type:'button','aria-pressed':String(m.pen===o[0]),onclick:()=>{updTour(tid,x=>{const mm=x.matches.find(q=>q.id===mid);if(mm) mm.pen=o[0];});draw();}},o[1])))));
+      }
+      if(i.own&&!linked){
+        const full=t.games.length>=39;
+        kids.push(h('div',{style:'margin-top:16px'},
+          h('p',{class:'mute small',style:'margin:0 0 8px'},'Lege für dieses Spiel ein Spiel in der App an. Dort planst du die Aufstellung, nutzt die Spieluhr und trägst Tore ein. Das Ergebnis kommt dann automatisch in die Tabelle.'),
+          h('button',{class:'btn bib wide',type:'button',disabled:full?true:null,onclick:()=>{
+            const opp=i.a.id===tour.own?nameB:nameA,label=m.k==='g'?'Gr. '+m.g+' R'+m.r:m.label;
+            const ours=m.ra===null?null:(i.a.id===tour.own?m.ra:m.rb),theirs=m.ra===null?null:(i.a.id===tour.own?m.rb:m.ra);
+            let gid=null;
+            commit(tt=>{
+              const x=tt.tournaments.find(q=>q.id===tid),mm=x&&x.matches.find(q=>q.id===mid);
+              if(!mm) return;
+              gid=addGame(tt,{name:label+' gegen '+opp,date:x.date,time:sc.slots[mid].time,copy:true});
+              const g=tt.games.find(q=>q.id===gid);
+              if(g&&ours!==null){g.us=ours;g.them=theirs;}
+              mm.gid=gid;mm.ra=null;mm.rb=null;mm.pen=mm.pen;
+            });
+            toast('Spiel angelegt: '+label+' gegen '+opp);
+            draw();
+          }},'Spiel in der App anlegen'),full?h('p',{class:'mute small'},'Die App kann höchstens 40 Spiele je Mannschaft speichern. Lösche alte Spiele.'):null));
+      }
+      b.replaceChildren(...kids);
+    };
+    draw();
+  });
+}
+
+/* ---------- Gleichstand: Reihenfolge festlegen ---------- */
+function openTieOrder(tid,gid){
+  openSheet('Reihenfolge festlegen',(b,close)=>{
+    const draw=()=>{
+      const t=T(),tour=(t.tournaments||[]).find(x=>x.id===tid);
+      if(!tour){close();return;}
+      const st=tourState(tour,tourGameOf(t)),S=st.stand[gid];
+      if(!S){close();return;}
+      const kids=[h('p',{class:'mute small'},'Teams mit „=“ liegen in Punkten, Tordifferenz, Toren und direktem Vergleich gleichauf. Lege zum Beispiel nach einem Losentscheid die Reihenfolge fest.')];
+      const ul=h('ul',{class:'pick'});
+      S.rows.forEach((r,k)=>{
+        const canUp=k>0&&r.tied&&S.rows[k-1].tied,canDn=k<S.rows.length-1&&r.tied&&S.rows[k+1].tied;
+        const mv=d=>updTour(tid,x=>{
+          const ids=S.rows.map(q=>q.id);
+          const j=k+d;
+          [ids[k],ids[j]]=[ids[j],ids[k]];
+          x.order[gid]=ids;
+        });
+        ul.append(h('li',{},h('div',{class:'gi tie'},h('span',{class:'a'},r.rank+'. '+r.name),h('span',{class:'b'},r.pts+' Punkte · '+(r.gd>0?'+':'')+r.gd+' Tore'+(r.tied?' · gleichauf':'')),
+          h('span',{class:'tomv'},
+            h('button',{class:'xbtn',type:'button','aria-label':r.name+' nach oben',disabled:canUp?null:true,onclick:()=>{mv(-1);draw();}},'▲'),
+            h('button',{class:'xbtn',type:'button','aria-label':r.name+' nach unten',disabled:canDn?null:true,onclick:()=>{mv(1);draw();}},'▼')))));
+      });
+      kids.push(ul,h('button',{class:'btn wide',type:'button',onclick:close},'Fertig'));
+      b.replaceChildren(...kids);
+    };
+    draw();
+  });
+}
+
+/* ---------- Endrunde bearbeiten ---------- */
+function openKoEditor(tid){
+  openSheet('Endrunde bearbeiten',(b,close)=>{
+    const draw=()=>{
+      const t=T(),tour=(t.tournaments||[]).find(x=>x.id===tid);
+      if(!tour){close();return;}
+      const ks=tour.matches.filter(m=>m.k==='k'),kids=[];
+      kids.push(h('p',{class:'mute small'},'Eine Endrunde entsteht automatisch, wenn es zwei Gruppen gibt. Hier kannst du Spiele löschen oder eigene Spiele ergänzen, etwa bei drei oder vier Gruppen.'));
+      const gen=h('div',{class:'row wrap',style:'margin:0 0 10px'});
+      if(tour.groups.length===2) gen.append(h('button',{class:'btn ghost sm',type:'button',onclick:async()=>{
+        const used=ks.some(m=>m.ra!==null||m.gid);
+        const ok=!used||await ask('Endrunde neu erzeugen?','Die Spiele der Endrunde werden ersetzt. Eingetragene Ergebnisse und verknüpfte Spiele der Endrunde gehen verloren (die Spiele bleiben in der App).','Neu erzeugen',true);
+        if(!ok){openKoEditor(tid);return;}
+        updTour(tid,x=>{x.matches=x.matches.filter(m=>m.k==='g').concat(genKnockout(x));});
+        draw2();
+      }},'Standard-Endrunde neu erzeugen'));
+      const draw2=()=>{b.replaceChildren();draw();};
+      kids.push(gen);
+      const ul=h('ul',{class:'pick games'});
+      ks.forEach(m=>{
+        const label=m.label||'Spiel';
+        ul.append(h('li',{},h('div',{class:'gi'},
+          h('span',{class:'a'},label),
+          h('span',{class:'b'},srcText(tour,m.a)+' – '+srcText(tour,m.b)+(m.place?' · Sieger wird Platz '+m.place:'')),
+          h('button',{class:'xbtn',type:'button','aria-label':label+' löschen',style:'grid-row:1/3;grid-column:2;align-self:center',onclick:async()=>{
+            const dep=tour.matches.filter(q=>q.k==='k'&&q!==m&&((q.a.m===m.id)||(q.b.m===m.id)));
+            const ok=await ask('Spiel löschen?',label+(dep.length?' wird gelöscht. Auch '+dep.map(q=>q.label||'Spiel').join(', ')+' hängt davon ab und wird mitgelöscht.':' wird gelöscht.'),'Löschen',true);
+            if(!ok){openKoEditor(tid);return;}
+            updTour(tid,x=>{
+              const gone=new Set([m.id]);let ch=true;
+              while(ch){ch=false;x.matches.forEach(q=>{if(!gone.has(q.id)&&q.k==='k'&&((q.a.m&&gone.has(q.a.m))||(q.b.m&&gone.has(q.b.m)))){gone.add(q.id);ch=true;}});}
+              x.matches=x.matches.filter(q=>!gone.has(q.id));
+            });
+            openKoEditor(tid);
+          }},'✕'))));
+      });
+      kids.push(ul);
+      /* Neues Spiel */
+      const opts=[];
+      tour.groups.forEach(g=>{const n=tour.teams.filter(x=>x.g===g.id).length;for(let r=1;r<=n;r++) opts.push({v:'rank:'+g.id+':'+r,t:r+'. '+g.name});});
+      ks.forEach(m=>{opts.push({v:'win:'+m.id,t:'Sieger '+(m.label||'Spiel')},{v:'lose:'+m.id,t:'Verlierer '+(m.label||'Spiel')});});
+      const sel=(id,label,def)=>{
+        const s=h('select',{class:'inp',id,'aria-label':label});
+        opts.forEach(o=>s.append(h('option',{value:o.v},o.t)));
+        s.selectedIndex=Math.min(def,opts.length-1);
+        return s;
+      };
+      const lab=h('input',{class:'inp',id:'koLab',type:'text',maxlength:40,placeholder:'z. B. Viertelfinale 1','aria-label':'Name des Spiels'});
+      const sa=sel('koA','Erste Mannschaft',0),sb=sel('koB','Zweite Mannschaft',1);
+      const plc=h('select',{class:'inp',id:'koP','aria-label':'Platz des Siegers'});
+      plc.append(h('option',{value:''},'kein Platz'));
+      for(let p=1;p<=tour.teams.length;p++) plc.append(h('option',{value:String(p)},'Sieger wird Platz '+p+', Verlierer '+(p+1)));
+      const rnd=h('select',{class:'inp',id:'koR','aria-label':'Runde der Endrunde'});
+      for(let r=1;r<=4;r++) rnd.append(h('option',{value:String(r)},'Endrunde '+r));
+      const msg=h('p',{class:'msg',role:'alert'});
+      kids.push(h('p',{class:'legend',style:'margin:16px 0 6px'},'Spiel hinzufügen'),
+        h('div',{class:'fld'},lab),
+        h('div',{class:'nrrow'},h('div',{},h('label',{class:'legend',for:'koA'},'Erste Mannschaft'),sa),h('div',{},h('label',{class:'legend',for:'koB'},'Zweite Mannschaft'),sb)),
+        h('div',{class:'nrrow'},h('div',{},h('label',{class:'legend',for:'koP'},'Platzierung'),plc),h('div',{},h('label',{class:'legend',for:'koR'},'Wann'),rnd)),
+        msg,
+        h('button',{class:'btn',type:'button',disabled:opts.length<2?true:null,onclick:()=>{
+          const parse=v=>{const p=v.split(':');return p[0]==='rank'?{t:'rank',g:p[1],r:Number(p[2])}:{t:p[0],m:p[1]};};
+          const A=parse(sa.value),B=parse(sb.value);
+          if(sa.value===sb.value){msg.textContent='Wähle zwei verschiedene Mannschaften.';return;}
+          if(tour.matches.length>=199){msg.textContent='Das sind zu viele Spiele.';return;}
+          updTour(tid,x=>{x.matches.push({id:uid(),k:'k',g:null,r:Number(rnd.value),a:A,b:B,label:str(lab.value,40)||'Spiel '+(x.matches.filter(q=>q.k==='k').length+1),
+            place:plc.value?Number(plc.value):null,ra:null,rb:null,pen:null,gid:null});});
+          draw2();toast('Spiel hinzugefügt.');
+        }},'Spiel hinzufügen'),
+        h('button',{class:'btn ghost wide',type:'button',style:'margin-top:12px',onclick:close},'Fertig'));
+      b.replaceChildren(...kids);
+    };
+    draw();
+  });
+}
+const srcText=(tour,s)=>{
+  if(s.t==='team') return (tour.teams.find(x=>x.id===s.id)||{}).name||'?';
+  if(s.t==='rank') return s.r+'. '+((tour.groups.find(g=>g.id===s.g)||{}).name||'Gruppe');
+  const m=tour.matches.find(x=>x.id===s.m);
+  return (s.t==='win'?'Sieger ':'Verlierer ')+(m?(m.label||'Spiel'):'?');
+};
+
 /* ---------- Ansicht: Team ---------- */
 function openNewTeam(){
   openSheet('Neue Mannschaft',(b,close)=>{
@@ -2419,10 +3172,20 @@ function openNewTeam(){
   });
 }
 function openImport(){
-  openSheet('Sicherung einfügen',(b,close)=>{
+  openSheet('Sicherung einlesen',(b,close)=>{
     const ta=h('textarea',{class:'ta',id:'impTa',rows:8,'aria-label':'Eingefügte Sicherung',placeholder:'Hier die kopierte Sicherung einfügen'});
     const msg=h('p',{class:'msg',role:'alert'});
-    b.append(h('p',{class:'mute small'},'Füge hier eine zuvor kopierte Sicherung ein. Gibt es die Mannschaft schon, wird sie ersetzt.'),ta,msg,
+    const fileInp=h('input',{type:'file',accept:'.json,application/json,text/plain',class:'inp',id:'impFile','aria-label':'Sicherungsdatei wählen',style:'padding:9px 12px;height:auto',onchange:()=>{
+      const f=fileInp.files&&fileInp.files[0];
+      if(!f) return;
+      if(f.size>5e6){msg.textContent='Die Datei ist zu groß für eine Sicherung.';return;}
+      const rd=new FileReader();
+      rd.onload=()=>{ta.value=String(rd.result||'');msg.textContent='Datei gelesen. Tippe auf „Einlesen“.';};
+      rd.onerror=()=>{msg.textContent='Die Datei konnte nicht gelesen werden.';};
+      rd.readAsText(f);
+    }});
+    b.append(h('p',{class:'mute small'},'Wähle eine gespeicherte Sicherungsdatei oder füge eine zuvor kopierte Sicherung ein. Gibt es die Mannschaft schon, wird sie ersetzt.'),
+      h('label',{for:'impFile',class:'legend'},'Sicherungsdatei'),fileInp,h('label',{for:'impTa',class:'legend',style:'margin-top:12px;display:block'},'oder Text einfügen'),ta,msg,
       h('button',{class:'btn wide',type:'button',onclick:()=>{
         let o;
         try{o=JSON.parse(ta.value);}catch(e){msg.textContent='Das ist keine gültige Sicherung. Kopiere sie noch einmal vollständig.';return;}
@@ -2435,6 +3198,62 @@ function openImport(){
         close();render();toast('Mannschaft „'+t.name+'“ eingelesen.');
       }},'Einlesen'));
     setTimeout(()=>ta.focus(),80);
+  });
+}
+/* ---------- Dateien speichern, CSV ---------- */
+const fileName=(base,ext)=>(String(base).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim()||'Datei').slice(0,60)+'.'+ext;
+const todayStamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');};
+/* Datei ablegen: Teilen-Menü (iPhone: „In Dateien sichern“), sonst Download, sonst Text zum Kopieren */
+async function saveFile(name,text,mime,label){
+  if(dlApi){   /* in der Claude-App: Speichern über die Plattform */
+    try{await dlApi.save({filename:name,data:text});toast('Datei „'+name+'“ gespeichert.');return;}
+    catch(e){
+      const c=e&&e.code;
+      if(c==='declined') return;
+      if(c==='rate_limited'){toast('Einen Moment bitte, dann noch einmal tippen.');return;}
+      if(c==='host_unavailable'){copyOut(text,label||'Datei');return;}
+    }
+  }
+  try{
+    const file=new File([text],name,{type:mime});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{await navigator.share({files:[file],title:name});return;}
+      catch(e){if(e&&e.name==='AbortError') return;}
+    }
+  }catch(e){}
+  try{
+    const url=URL.createObjectURL(new Blob([text],{type:mime}));
+    const a=document.createElement('a');
+    a.href=url;a.download=name;a.style.display='none';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),5000);
+    toast('Datei „'+name+'“ wird geladen. Sie liegt danach im Ordner Downloads.');
+  }catch(e){copyOut(text,label||'Datei');}
+}
+function saveBackupFile(){
+  const t=T(),o=clone(t);delete o.demo;
+  saveFile(fileName(t.name+' Sicherung '+todayStamp(),'json'),JSON.stringify(o),'application/json','Sicherung');
+}
+function openCsvExport(){
+  openSheet('Tabellen als CSV',(b,close)=>{
+    const t=T(),tour=curTour(t),now=Date.now();
+    b.append(h('p',{class:'mute small'},'CSV öffnet sich in Excel, Numbers und Google Tabellen. Die Spalten sind mit Semikolon getrennt. Eine CSV-Datei lässt sich nicht wieder in die App einlesen. Dafür gibt es die Sicherung.'));
+    const items=[
+      ['Kader','Name, Nummer und Bewertungen je Position',()=>csvKader(t)],
+      ['Spielzeit je Kind und Spiel','Minuten pro Spiel, Summe, Anteil, Tore',()=>csvSpielzeit(t,now)],
+      ['Spiele und Ergebnisse','Datum, Status, Ergebnis',()=>csvSpiele(t)],
+      ['Tore','Minute, Torschütze, Gegentore, Eigentore',()=>csvTore(t)]];
+    if(tour){
+      const st=tourState(tour,tourGameOf(t));
+      items.push([tour.name+': Spielplan','Runden, Uhrzeiten, Ergebnisse',()=>csvTurnierPlan(tour,st)],[tour.name+': Tabellen','Tabellen der Gruppen und Endplatzierung',()=>csvTurnierTabellen(tour,st)]);
+    }
+    const ul=h('ul',{class:'csv'});
+    items.forEach(([title,sub,fn])=>ul.append(h('li',{},h('div',{},
+      h('span',{class:'a'},title),h('span',{class:'b'},sub),
+      h('span',{class:'csvb'},
+        h('button',{class:'btn ghost sm',type:'button',onclick:()=>copyOut(fn(),'CSV'+(title?' '+title:''))},'Kopieren'),
+        h('button',{class:'btn sm',type:'button',onclick:()=>saveFile(fileName(t.name+' '+title,'csv'),'\ufeff'+fn(),'text/csv;charset=utf-8','CSV')},'Datei'))))));
+    b.append(ul);
   });
 }
 function viewTeam(t){
@@ -2489,10 +3308,13 @@ function viewTeam(t){
   }},addN,h('button',{class:'btn',type:'submit'},'Hinzufügen')));
 
   root.append(h('h2',{class:'lab'},'Sicherung'));
-  root.append(h('p',{class:'mute small',style:'margin:0 0 12px'},dbApi?'Deine Mannschaften werden zusätzlich privat in deinem Konto gespeichert. Mit einer Sicherung kannst du sie außerdem selbst aufbewahren oder auf ein anderes Gerät bringen.':'Deine Daten liegen nur auf diesem Gerät. Kopiere dir regelmäßig eine Sicherung, damit nichts verloren geht, und füge sie auf einem anderen Gerät wieder ein.'),
+  root.append(h('p',{class:'mute small',style:'margin:0 0 12px'},dbApi?'Deine Mannschaften werden zusätzlich privat in deinem Konto gespeichert. Mit einer Sicherung kannst du sie außerdem selbst aufbewahren oder auf ein anderes Gerät bringen.':'Deine Daten liegen nur auf diesem Gerät. Speichere dir regelmäßig eine Sicherung als Datei, damit nichts verloren geht, und lies sie auf einem anderen Gerät wieder ein.'),
     h('div',{class:'row wrap'},
+      h('button',{class:'btn sm',type:'button',disabled:t.demo?true:null,onclick:saveBackupFile},'Sicherung als Datei'),
       h('button',{class:'btn ghost sm',type:'button',disabled:t.demo?true:null,onclick:()=>{const o=clone(t);delete o.demo;copyOut(JSON.stringify(o),'Sicherung');}},'Sicherung kopieren'),
-      h('button',{class:'btn ghost sm',type:'button',onclick:openImport},'Sicherung einfügen')));
+      h('button',{class:'btn ghost sm',type:'button',onclick:openImport},'Sicherung einlesen'),
+      h('button',{class:'btn ghost sm',type:'button',onclick:openCsvExport},'Tabellen als CSV')),
+    h('p',{class:'mute small',style:'margin:10px 0 0'},'„Sicherung kopieren“ legt den Text nur in die Zwischenablage. Eine Datei bekommst du mit „Sicherung als Datei“.'));
 
   root.append(h('details',{class:'how'},h('summary',{},'So entsteht der Vorschlag'),
     h('p',{},'Für jeden Abschnitt prüft die App alle Möglichkeiten, die Spieler auf die Plätze zu verteilen, und nimmt die Verteilung mit der höchsten Summe aus Bewertungen. Ein Spieler ohne Bewertung zählt als durchschnittlich, im Tor etwas weniger. Mit ✕ markierte Spieler setzt die App dort nur ein, wenn es keine andere Möglichkeit gibt.'),
@@ -2687,7 +3509,7 @@ function render(){
     rep=gg?gameReport(t,gg,Date.now()):null;
     if(!rep) ui.report=null;
   }
-  $('#view').replaceChildren(rep?viewReport(t,rep):ui.tab==='kader'?viewKader(t):ui.tab==='team'?viewTeam(t):ui.tab==='live'?viewLive(t):ui.tab==='statistik'?viewStat(t):viewSpieltag(t));
+  $('#view').replaceChildren(rep?viewReport(t,rep):ui.tab==='kader'?viewKader(t):ui.tab==='team'?viewTeam(t):ui.tab==='live'?viewLive(t):ui.tab==='statistik'?viewStat(t):ui.tab==='turnier'?viewTurnier(t):viewSpieltag(t));
   renderSync();
   if(ui.refocus){const el=$(ui.refocus);ui.refocus=null;if(el) try{el.focus({preventScroll:true});}catch(e){}}
   const running=!!(t.live&&t.live.status==='run');
