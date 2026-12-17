@@ -190,6 +190,7 @@ main{max-width:560px;margin:0 auto;padding:6px 16px 0}
 .gbar .gl{font:700 11px/1.2 var(--body);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
 .gbar .gn{font-size:17px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .gbar .gm{font-size:13.5px;color:var(--mute)}
+.tbar{border-left:5px solid var(--bib);margin-bottom:8px}
 .games .b{white-space:normal}
 .pick .gi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;min-height:56px;padding:8px 2px}
 .seg.s2{grid-template-columns:repeat(2,1fr)}
@@ -250,6 +251,30 @@ main{max-width:560px;margin:0 auto;padding:6px 16px 0}
 }
 
 .csv{list-style:none;margin:0;padding:0}.csv li{border-bottom:1.5px solid var(--line);padding:10px 2px 8px}.csv .a{display:block;font-weight:700;font-size:16.5px}.csv .b{display:block;font-size:13px;color:var(--mute)}.csvb{display:flex;gap:8px;margin:8px 0 2px}.csvb .btn{flex:1}
+.tochk{display:flex;align-items:center;gap:10px;width:100%;min-height:48px;padding:8px 12px;margin:0 0 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left;cursor:pointer}
+.tochk .ico,.chk .ico{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;background:var(--grass);color:var(--on-grass)}
+.tochk.t-warn .ico,.chk li.l-warn .ico{background:var(--bib);color:var(--on-bib)}
+.tochk.t-bad .ico,.chk li.l-err .ico{background:var(--bad);color:var(--on-bad)}
+.chk li.l-info .ico{background:var(--soft);color:var(--mute);border:1.5px solid var(--line)}
+.tochk .tt{flex:1;font-weight:700;font-size:14.5px}
+.tochk .go{font-size:13px;color:var(--mute)}
+.tochk.t-bad{border-color:var(--bad)}.tochk.t-warn{border-color:var(--bib)}
+.chk{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.chk li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--soft);border-left:4px solid var(--line);font-size:14px}
+.chk li.l-err{border-left-color:var(--bad)}.chk li.l-warn{border-left-color:var(--bib)}
+.chk-s{font-weight:800;font-size:15px}.chk-s.t-bad{color:var(--bad)}.chk-s.t-ok{color:var(--grass)}
+.pe-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.pe{padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:8px}
+.pe.t-bad{border-color:var(--bad)}.pe.t-warn{border-color:var(--bib)}.pe.hl{box-shadow:0 0 0 3px var(--bib)}
+.pe-h{display:flex;align-items:center;gap:8px}.pe-h .a{flex:1;min-width:0;overflow-wrap:anywhere}
+.pe-h .pe-r{flex:1;min-width:0}.pe-h .pe-p{flex:1.3;min-width:0}.pe-h .xbtn{flex:none;width:44px;height:44px;margin-left:auto}
+.pe-s{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}
+.pe-s2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pe-sel{width:100%;min-width:0;padding:0 8px;font-size:15px}
+.pe .vs{font-size:12.5px;color:var(--mute);font-weight:600}
+.pe-m{list-style:none;margin:0;padding:0;font-size:13px;font-weight:600}.pe-m .l-err{color:var(--bad)}
+.pe-n{margin:0}
+.pe-g{margin-top:16px}
 .tosub{margin:0 0 4px}.tosub .chip{flex:1;justify-content:center;padding:0 8px}
 .tor .n{margin-left:auto;font:600 13px/1 var(--body);letter-spacing:0;text-transform:none;color:var(--mute)}
 .togames{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
@@ -896,11 +921,14 @@ function switchGame(t,id){
 function addGame(t,o){
   o=o||{};
   const pids=new Set(t.players.map(p=>p.id)),m=t.match;
-  const base=o.copy===false?{}:{field:m.field,formationId:m.formationId,periods:m.periods,minutes:m.minutes,mode:m.mode,disc:m.disc};
+  const base=Object.assign(o.copy===false?{}:{field:m.field,formationId:m.formationId,periods:m.periods,minutes:m.minutes,mode:m.mode,disc:m.disc},o.set||{});
+  /* andere Spielform: Aufstellungsform und Feld beginnen neu */
+  const fresh=!!(o.set&&o.set.field&&o.set.field!==m.field);
+  if(fresh&&!(o.set&&o.set.formationId)) delete base.formationId;
   /* Feld und Tore: auf Wunsch wie im aktuellen Spiel, sonst Standard; danach je Spiel eigen */
   const g={id:uid(),name:str(o.name,40)||'Spiel '+(t.games.length+2),date:normDate(o.date),time:normTime(o.time),at:Date.now(),us:null,them:null,goals:[],
     match:normalizeMatch(base,pids),live:null,
-    pitch:o.copy===false?{}:clone(t.pitch||{}),layouts:o.copy===false?{}:clone(t.layouts||{})};
+    pitch:o.copy===false||fresh?{}:clone(t.pitch||{}),layouts:o.copy===false||fresh?{}:clone(t.layouts||{})};
   t.games.push(g);
   return g.id;
 }
@@ -1121,7 +1149,7 @@ function reportText(r){
 }
 
 /* ---------- Turniere ----------
-   tour: {id,name,date,start,dur,pause,fields,tie,semis,own,groups:[{id,name}],teams:[{id,name,g}],order:{gruppe:[teamId]},matches:[...]}
+   tour: {id,name,date,start,dur,pause,fields,field,periods,tie,semis,own,groups:[{id,name}],teams:[{id,name,g}],order:{gruppe:[teamId]},matches:[...]}
    Spiel: {id,k:'g'|'k',g,r,a,b,label,place,ra,rb,pen,gid}
      k 'g' = Gruppenspiel (Runde r), k 'k' = Endrunde (Stufe r)
      a und b sind Quellen: {t:'team',id} | {t:'rank',g,r} | {t:'win',m} | {t:'lose',m}
@@ -1172,6 +1200,7 @@ function genKnockout(tour){
 function buildTournament(o){
   const tour={id:uid(),name:str(o.name,40)||'Turnier',date:normDate(o.date),start:normTime(o.start),dur:clamp(parseInt(o.dur,10)||10,1,120),
     pause:clamp(isNaN(parseInt(o.pause,10))?5:parseInt(o.pause,10),0,60),fields:clamp(parseInt(o.fields,10)||2,1,8),
+    field:[4,5,6,7].includes(parseInt(o.field,10))?parseInt(o.field,10):null,periods:clamp(parseInt(o.periods,10)||1,1,4),
     tie:o.tie==='direct'?'direct':'diff',semis:o.semis!==false,own:null,groups:[],teams:[],order:{},matches:[]};
   (o.groups||[]).slice(0,4).forEach((g,gi)=>{
     const id=TG_IDS[gi];
@@ -1204,18 +1233,19 @@ function normalizeTournament(o){
   const okG=new Set(groups.filter(g=>(cnt[g.id]||0)>=2).map(g=>g.id));
   const G=groups.filter(g=>okG.has(g.id)),Tm=teams.filter(x=>okG.has(x.g)),T2=new Set(Tm.map(x=>x.id));
   if(!G.length) return null;
+  const rawM=(Array.isArray(o.matches)?o.matches:[]).slice(0,200).filter(m=>m&&typeof m==='object'&&str(m.id,40)&&(m.k==='g'||m.k==='k'));
+  const koIds=new Set(rawM.filter(m=>m.k==='k').map(m=>str(m.id,40)));
   const mids=new Set(),matches=[];
   const src=s=>{
     if(!s||typeof s!=='object') return null;
     if(s.t==='team') return T2.has(s.id)?{t:'team',id:s.id}:null;
     if(s.t==='rank') return okG.has(s.g)&&Number.isInteger(s.r)&&s.r>=1&&s.r<=8?{t:'rank',g:s.g,r:s.r}:null;
-    if((s.t==='win'||s.t==='lose')&&typeof s.m==='string'&&mids.has(s.m)) return {t:s.t,m:s.m};
+    if((s.t==='win'||s.t==='lose')&&typeof s.m==='string'&&koIds.has(s.m)) return {t:s.t,m:s.m};
     return null;
   };
-  (Array.isArray(o.matches)?o.matches:[]).slice(0,200).forEach(m=>{
-    if(!m||typeof m!=='object') return;
+  rawM.forEach(m=>{
     const id=str(m.id,40);
-    if(!id||mids.has(id)||(m.k!=='g'&&m.k!=='k')) return;
+    if(!id||mids.has(id)) return;
     const a=src(m.a),b=src(m.b);
     if(!a||!b) return;
     if(m.k==='g'&&(a.t!=='team'||b.t!=='team'||a.id===b.id||!okG.has(m.g))) return;
@@ -1234,7 +1264,8 @@ function normalizeTournament(o){
   return {id:str(o.id,40)||uid(),name:str(o.name,40)||'Turnier',date:normDate(o.date),start:normTime(o.start),
     dur:clamp(parseInt(o.dur,10)||10,1,120),pause:clamp(isNaN(parseInt(o.pause,10))?5:parseInt(o.pause,10),0,60),fields:clamp(parseInt(o.fields,10)||2,1,8),
     tie:o.tie==='direct'?'direct':'diff',semis:o.semis!==false,own:typeof o.own==='string'&&T2.has(o.own)?o.own:null,
-    groups:G,teams:Tm,order,matches};
+    field:[4,5,6,7].includes(parseInt(o.field,10))?parseInt(o.field,10):null,periods:clamp(parseInt(o.periods,10)||1,1,4),
+    groups:G,teams:Tm,order,matches:orderMatches(matches)};
 }
 function normalizeTournaments(a){
   const out=[],seen=new Set();
@@ -1406,6 +1437,307 @@ function tourText(tour,st){
   return o.join('\n');
 }
 
+/* ---------- Spielplan bearbeiten und prüfen ---------- */
+const tourGameOf=t=>{const gl=gameList(t);return id=>{const g=gl.find(x=>x.id===id);return g?{us:g.us,them:g.them}:null;};};
+const gameById=(t,id)=>t.cur&&t.cur.id===id?t.cur:(t.games||[]).find(g=>g.id===id)||null;
+const srcKey=s=>s.t==='team'?'team:'+s.id:s.t==='rank'?'rank:'+s.g+':'+s.r:s.t+':'+s.m;
+const srcParse=v=>{const p=String(v).split(':');return p[0]==='team'?{t:'team',id:p[1]}:p[0]==='rank'?{t:'rank',g:p[1],r:Number(p[2])}:{t:p[0],m:p[1]};};
+const srcSame=(p,q)=>!!p&&!!q&&srcKey(p)===srcKey(q);
+const tourSrcText=(tour,s)=>{
+  if(s.t==='team') return (tour.teams.find(x=>x.id===s.id)||{}).name||'?';
+  if(s.t==='rank') return s.r+'. '+((tour.groups.find(g=>g.id===s.g)||{}).name||'Gruppe');
+  const m=tour.matches.find(x=>x.id===s.m);
+  return (s.t==='win'?'Sieger ':'Verlierer ')+(m?(m.label||'Spiel'):'?');
+};
+/* Spiele so ordnen, dass jedes Spiel nach den Spielen steht, von denen es abhängt. Kreisverweise und Verweise ins Leere fallen weg. */
+function orderMatches(ms){
+  const out=[],placed=new Set();
+  let rest=ms.slice(),prog=true;
+  while(rest.length&&prog){
+    prog=false;const next=[];
+    rest.forEach(m=>{
+      const deps=[m.a,m.b].filter(s=>s.t==='win'||s.t==='lose').map(s=>s.m);
+      if(!deps.includes(m.id)&&deps.every(d=>placed.has(d))){out.push(m);placed.add(m.id);prog=true;}else next.push(m);
+    });
+    rest=next;
+  }
+  return out;
+}
+/* Auswahl für eine Seite eines Spiels: Gruppenspiele nur mit Mannschaften der Gruppe, Endrunde mit allen Mannschaften, Platzierungen und früheren Spielen */
+function tourSideOptions(tour,m){
+  const o=[],G=tourGroups(tour),tn=id=>(tour.teams.find(x=>x.id===id)||{}).name||'?';
+  if(m.k==='g'){const g=G.find(q=>q.id===m.g);(g?g.teams:[]).forEach(id=>o.push({v:'team:'+id,t:tn(id),grp:''}));return o;}
+  G.forEach(g=>g.teams.forEach(id=>o.push({v:'team:'+id,t:tn(id),grp:g.name})));
+  G.forEach(g=>g.teams.forEach((_,i)=>o.push({v:'rank:'+g.id+':'+(i+1),t:(i+1)+'. '+g.name,grp:'Platzierung in der Gruppe'})));
+  tour.matches.filter(q=>q.k==='k'&&q.id!==m.id&&q.r<m.r).forEach(q=>{
+    o.push({v:'win:'+q.id,t:'Sieger '+(q.label||'Spiel'),grp:'Aus früheren Spielen'},{v:'lose:'+q.id,t:'Verlierer '+(q.label||'Spiel'),grp:'Aus früheren Spielen'});
+  });
+  return o;
+}
+/* Kontrolle des Spielplans. Rückgabe: items [{lvl:'err'|'warn'|'info',code,text,mid}], errs, warns, ok */
+function tourCheck(tour){
+  const items=[],add=(lvl,code,text,mid)=>items.push({lvl,code,text,mid:mid||null});
+  const tn=id=>(tour.teams.find(x=>x.id===id)||{}).name||'?',gn=id=>(tour.groups.find(g=>g.id===id)||{}).name||'Gruppe';
+  const G=tourGroups(tour),gm=tour.matches.filter(m=>m.k==='g'),km=tour.matches.filter(m=>m.k==='k');
+  const lab=m=>m.label||'Spiel',st=s=>tourSrcText(tour,s);
+  const list=(a,n)=>a.length>n?a.slice(0,n).join(', ')+' und '+(a.length-n)+' weitere':a.join(', ');
+  const seen={};
+  gm.forEach(m=>{
+    const gr=G.find(g=>g.id===m.g);
+    if(m.a.id===m.b.id) add('err','self',tn(m.a.id)+' spielt gegen sich selbst ('+gn(m.g)+', Runde '+m.r+').',m.id);
+    new Set([m.a.id,m.b.id]).forEach(id=>{
+      if(!gr||!gr.teams.includes(id)) add('err','foreign',tn(id)+' gehört nicht zu '+gn(m.g)+' (Runde '+m.r+').',m.id);
+      const k=m.r+'/'+id;(seen[k]=seen[k]||[]).push(m.id);
+    });
+  });
+  Object.keys(seen).forEach(k=>{
+    if(seen[k].length>1){const i=k.indexOf('/');add('err','twice',tn(k.slice(i+1))+' spielt in Runde '+k.slice(0,i)+' zweimal.',seen[k][1]);}
+  });
+  G.forEach(g=>{
+    const by={},pairs=[],key=(a,b)=>[a,b].sort().join('|');
+    gm.filter(m=>m.g===g.id&&m.a.id!==m.b.id&&g.teams.includes(m.a.id)&&g.teams.includes(m.b.id)).forEach(m=>{const k=key(m.a.id,m.b.id);(by[k]=by[k]||[]).push(m);});
+    for(let i=0;i<g.teams.length;i++) for(let j=i+1;j<g.teams.length;j++) pairs.push([g.teams[i],g.teams[j],by[key(g.teams[i],g.teams[j])]||[]]);
+    if(!pairs.length) return;
+    const counts=pairs.map(p=>p[2].length),mx=Math.max.apply(null,counts),mn=Math.min.apply(null,counts);
+    const miss=pairs.filter(p=>!p[2].length).map(p=>tn(p[0])+' gegen '+tn(p[1]));
+    if(miss.length) add('warn','missing',gn(g.id)+': Es fehlt '+list(miss,4)+'.');
+    if(mn>=2&&mx===mn) add('info','double',gn(g.id)+': Hin- und Rückspiel, jede Paarung kommt '+mn+'-mal vor.');
+    else pairs.filter(p=>p[2].length>1).forEach(p=>add('warn','dup',tn(p[0])+' gegen '+tn(p[1])+' ('+gn(g.id)+') kommt '+p[2].length+'-mal vor, in Runde '+p[2].map(m=>m.r).join(' und ')+'.',p[2][1].id));
+  });
+  /* Endrunde */
+  const place={},use={};
+  km.forEach(m=>{
+    if(srcSame(m.a,m.b)) add('err','kosame',lab(m)+': Beide Seiten sind gleich ('+st(m.a)+').',m.id);
+    [m.a,m.b].forEach(s=>{
+      if(s.t==='rank'){
+        const n=(G.find(g=>g.id===s.g)||{teams:[]}).teams.length;
+        if(s.r>n) add('err','norank',lab(m)+': Platz '+s.r+' in '+gn(s.g)+' gibt es nicht (nur '+n+' Teams).',m.id);
+      }
+      if(s.t==='win'||s.t==='lose'){
+        const ref=tour.matches.find(x=>x.id===s.m);
+        if(!ref||ref.k!=='k') add('err','noref',lab(m)+' bezieht sich auf ein Spiel, das es in der Endrunde nicht gibt.',m.id);
+        else if(ref.r>=m.r) add('err','late',lab(m)+' braucht das Ergebnis von '+lab(ref)+', das nicht früher stattfindet. Lege es in eine spätere Endrunde.',m.id);
+      }
+      const k=s.t==='team'?'t:'+m.r+':'+s.id:srcKey(s);
+      (use[k]=use[k]||{s,ms:[]}).ms.push(m);
+    });
+    if(m.place) [m.place,m.place+1].forEach(p=>{(place[p]=place[p]||[]).push(m);});
+  });
+  Object.keys(place).forEach(p=>{
+    const u=place[p].filter((m,i,a)=>a.indexOf(m)===i);
+    if(u.length>1) add('err','place','Platz '+p+' wird zweimal vergeben ('+u.map(lab).join(' und ')+').',u[1].id);
+  });
+  Object.keys(use).forEach(k=>{
+    const u=use[k].ms.filter((m,i,a)=>a.indexOf(m)===i);
+    if(u.length<2) return;
+    const tm=k.startsWith('t:');
+    add(tm?'err':'warn','multi',tm?st(use[k].s)+' spielt in derselben Endrunde '+u.length+'-mal ('+u.map(lab).join(', ')+').':st(use[k].s)+' kommt in der Endrunde '+u.length+'-mal vor ('+u.map(lab).join(', ')+').',u[1].id);
+  });
+  if(km.length){
+    const rk=new Set(),tm=new Set();
+    km.forEach(m=>[m.a,m.b].forEach(s=>{if(s.t==='rank') rk.add(srcKey(s));else if(s.t==='team') tm.add(s.id);}));
+    if(rk.size+tm.size<tour.teams.length){
+      const miss=[];
+      G.forEach(g=>g.teams.forEach((_,i)=>{if(!rk.has('rank:'+g.id+':'+(i+1))) miss.push((i+1)+'. '+g.name);}));
+      add('warn','unused',miss.length?'In der Endrunde fehlt noch: '+list(miss,6)+'.':'In der Endrunde sind nicht alle Mannschaften eingeplant.');
+    }
+  }else if(G.length>1) add('info','noko','Es ist keine Endrunde geplant.');
+  const names={};
+  tour.teams.forEach(x=>{const k=x.name.toLowerCase();names[k]=(names[k]||0)+1;});
+  Object.keys(names).forEach(k=>{if(names[k]>1) add('warn','dupname','Zwei Mannschaften heißen „'+tour.teams.find(x=>x.name.toLowerCase()===k).name+'“. Gib ihnen verschiedene Namen.');});
+  if(!tour.own) add('info','noown','Keine eigene Mannschaft gewählt. Dann legt die App keine Spiele für euch an.');
+  if(!tour.start) add('info','nostart','Ohne „Erstes Spiel um“ gibt es keine Uhrzeiten.');
+  const rank={err:0,warn:1,info:2};
+  items.sort((a,b)=>rank[a.lvl]-rank[b.lvl]);
+  const errs=items.filter(x=>x.lvl==='err').length,warns=items.filter(x=>x.lvl==='warn').length;
+  return {items,errs,warns,ok:errs+warns===0};
+}
+const tourClearResult=m=>{m.ra=null;m.rb=null;m.pen=null;};
+function tourClearDeps(tour,mid,cleared,unlinked){
+  const gone=new Set([mid]);let ch=true;
+  while(ch){
+    ch=false;
+    tour.matches.forEach(q=>{
+      if(q.k!=='k'||gone.has(q.id)) return;
+      if([q.a,q.b].some(s=>(s.t==='win'||s.t==='lose')&&gone.has(s.m))){
+        gone.add(q.id);ch=true;
+        if(q.ra!==null||q.pen||q.gid) cleared.push(q.id);
+        if(q.gid) unlinked.push({mid:q.id,gid:q.gid});
+        tourClearResult(q);q.gid=null;
+      }
+    });
+  }
+}
+/* Beide Seiten eines Spiels festlegen. Vertauschen behält das Ergebnis, jede andere Änderung löscht Ergebnis und Verknüpfung. */
+function tourSetSides(tour,mid,a,b){
+  const m=tour.matches.find(x=>x.id===mid);
+  if(!m) return {ok:false,error:'Das Spiel gibt es nicht mehr.'};
+  const opts=new Set(tourSideOptions(tour,m).map(o=>o.v));
+  if(!a||!b||!opts.has(srcKey(a))||!opts.has(srcKey(b))) return {ok:false,error:'Diese Auswahl gibt es für dieses Spiel nicht.'};
+  if(srcKey(a)===srcKey(b)) return {ok:false,error:'Wähle zwei verschiedene Mannschaften.'};
+  if(srcSame(a,m.a)&&srcSame(b,m.b)) return {ok:true,changed:false,cleared:[],unlinked:[]};
+  const cleared=[],unlinked=[],swapped=srcSame(a,m.b)&&srcSame(b,m.a);
+  m.a=Object.assign({},a);m.b=Object.assign({},b);
+  if(swapped){const x=m.ra;m.ra=m.rb;m.rb=x;if(m.pen) m.pen=m.pen==='a'?'b':'a';}
+  else{
+    if(m.ra!==null||m.pen||m.gid) cleared.push(m.id);
+    if(m.gid) unlinked.push({mid:m.id,gid:m.gid});
+    tourClearResult(m);m.gid=null;
+    if(m.k==='k') tourClearDeps(tour,m.id,cleared,unlinked);
+  }
+  tour.matches=orderMatches(tour.matches);
+  return {ok:true,changed:true,swapped,cleared,unlinked};
+}
+/* Wirkt sich eine Änderung der Seiten auf Ergebnis oder verknüpfte Spiele aus? Vorab für die Rückfrage. */
+function tourSidesImpact(tour,mid,a,b){
+  const copy=JSON.parse(JSON.stringify(tour)),r=tourSetSides(copy,mid,a,b);
+  return r.ok?{cleared:r.cleared.length,unlinked:r.unlinked.length,changed:r.changed,swapped:!!r.swapped}:{error:r.error};
+}
+function tourSetRound(tour,mid,r){
+  const m=tour.matches.find(x=>x.id===mid);
+  if(!m) return {ok:false,error:'Das Spiel gibt es nicht mehr.'};
+  m.r=clamp(parseInt(r,10)||1,1,m.k==='k'?4:30);
+  return {ok:true};
+}
+function tourAddGroupMatch(tour,gid,aId,bId,r){
+  const g=tourGroups(tour).find(x=>x.id===gid);
+  if(!g) return {ok:false,error:'Diese Gruppe gibt es nicht.'};
+  if(!g.teams.includes(aId)||!g.teams.includes(bId)) return {ok:false,error:'Wähle Mannschaften aus der Gruppe.'};
+  if(aId===bId) return {ok:false,error:'Wähle zwei verschiedene Mannschaften.'};
+  if(tour.matches.length>=199) return {ok:false,error:'Das sind zu viele Spiele.'};
+  const m=tourMatch({k:'g',g:gid,r:clamp(parseInt(r,10)||1,1,30),a:{t:'team',id:aId},b:{t:'team',id:bId}});
+  const last=tour.matches.map((q,i)=>q.k==='g'?i:-1).reduce((p,c)=>Math.max(p,c),-1);
+  tour.matches.splice(last+1,0,m);
+  return {ok:true,mid:m.id};
+}
+function tourRemoveMatch(tour,mid){
+  const m=tour.matches.find(x=>x.id===mid);
+  if(!m) return {ok:false,error:'Das Spiel gibt es nicht mehr.',unlinked:[],removed:[]};
+  const gone=new Set([mid]);
+  if(m.k==='k'){let ch=true;while(ch){ch=false;tour.matches.forEach(q=>{if(!gone.has(q.id)&&q.k==='k'&&[q.a,q.b].some(s=>(s.t==='win'||s.t==='lose')&&gone.has(s.m))){gone.add(q.id);ch=true;}});}}
+  const rm=tour.matches.filter(q=>gone.has(q.id));
+  tour.matches=tour.matches.filter(q=>!gone.has(q.id));
+  return {ok:true,removed:rm.map(q=>q.id),unlinked:rm.filter(q=>q.gid).map(q=>({mid:q.id,gid:q.gid}))};
+}
+/* Gruppenspiele neu verteilen (jeder gegen jeden). Ergebnisse und verknüpfte Spiele bleiben bei ihrer Paarung. */
+function tourRedistribute(tour){
+  const old=tour.matches.filter(m=>m.k==='g'),ko=tour.matches.filter(m=>m.k!=='g'),used=new Set(),neu=genGroupMatches(tour);
+  neu.forEach(n=>{
+    const key=[n.a.id,n.b.id].sort().join('|');
+    const cand=old.filter(x=>!used.has(x.id)&&x.g===n.g&&[x.a.id,x.b.id].sort().join('|')===key);
+    const o=cand.find(x=>x.gid||x.ra!==null)||cand[0];   /* Spiele mit Ergebnis oder App-Spiel bleiben erhalten */
+    if(!o) return;
+    used.add(o.id);n.id=o.id;n.gid=o.gid;
+    if(o.a.id===n.a.id){n.ra=o.ra;n.rb=o.rb;}else{n.ra=o.rb;n.rb=o.ra;}
+  });
+  const lost=old.filter(x=>!used.has(x.id)&&(x.gid||x.ra!==null));
+  tour.matches=neu.concat(ko);
+  return {ok:true,lost:lost.length,unlinked:lost.filter(x=>x.gid).map(x=>({mid:x.id,gid:x.gid}))};
+}
+/* Endrundenspiel hinzufügen: o = {label,a,b,r,place} mit Quellen a und b */
+function tourAddKoMatch(tour,o){
+  const r=clamp(parseInt(o.r,10)||1,1,4);
+  if(tour.matches.length>=199) return {ok:false,error:'Das sind zu viele Spiele.'};
+  const probe={k:'k',id:'__neu',r};
+  const opts=new Set(tourSideOptions(tour,probe).map(x=>x.v));
+  if(!o.a||!o.b||!opts.has(srcKey(o.a))||!opts.has(srcKey(o.b))) return {ok:false,error:'Diese Auswahl gibt es für diese Runde nicht.'};
+  if(srcKey(o.a)===srcKey(o.b)) return {ok:false,error:'Wähle zwei verschiedene Mannschaften.'};
+  const place=Number.isInteger(o.place)&&o.place>=1&&o.place<=64?o.place:null;
+  const m=tourMatch({k:'k',g:null,r,a:Object.assign({},o.a),b:Object.assign({},o.b),label:str(o.label,40)||'Spiel '+(tour.matches.filter(q=>q.k==='k').length+1),place});
+  tour.matches.push(m);
+  tour.matches=orderMatches(tour.matches);
+  return {ok:true,mid:m.id};
+}
+function tourSetPlace(tour,mid,p){
+  const m=tour.matches.find(x=>x.id===mid);
+  if(!m||m.k!=='k') return {ok:false};
+  m.place=Number.isInteger(p)&&p>=1&&p<=64?p:null;
+  return {ok:true};
+}
+/* ---------- Turnierspiele in der App ---------- */
+function tourGameSettings(tour){
+  const periods=clamp(parseInt(tour.periods,10)||1,1,4),o={periods,minutes:clamp(Math.round(tour.dur/periods),1,45)};
+  if(tour.field) o.field=tour.field;
+  return o;
+}
+function tourGameName(tour,st,m){
+  const i=st.info[m.id],opp=i.a.id===tour.own?i.b:i.a;
+  return str((m.k==='g'?'Gr. '+m.g+' R'+m.r:(m.label||'Spiel'))+' gegen '+tourSideText(opp),40);
+}
+/* Spiel der App für ein eigenes Turnierspiel anlegen und verknüpfen; ein schon eingetragenes Ergebnis wandert hinein */
+function tourCreateGame(t,tour,mid,st){
+  const m=tour.matches.find(x=>x.id===mid);
+  if(!m) return null;
+  st=st||tourState(tour,tourGameOf(t));
+  const i=st.info[mid];
+  if(!i||!i.own||!i.final) return null;
+  const sc=tourSchedule(tour),ownIsA=i.a.id===tour.own;
+  const gid=addGame(t,{name:tourGameName(tour,st,m),date:tour.date,time:(sc.slots[mid]||{}).time||'',copy:true,set:tourGameSettings(tour)});
+  const g=t.games.find(q=>q.id===gid);
+  if(g&&m.ra!==null&&m.rb!==null){g.us=ownIsA?m.ra:m.rb;g.them=ownIsA?m.rb:m.ra;m.ra=null;m.rb=null;}
+  m.gid=gid;
+  return gid;
+}
+/* alle eigenen Spiele, deren Gegner feststeht und die noch kein Spiel in der App haben */
+function tourMissingGames(t,tour){
+  if(!tour.own) return [];
+  const st=tourState(tour,tourGameOf(t)),sc=tourSchedule(tour),out=[];
+  sc.rounds.forEach(rd=>rd.ids.forEach(id=>{
+    const m=tour.matches.find(x=>x.id===id),i=st.info[id];
+    if(i.own&&i.final&&!(m.gid&&gameById(t,m.gid))) out.push(id);
+  }));
+  return out;
+}
+function tourEnsureGames(t,tour){
+  const made=[];let skipped=0;
+  tourMissingGames(t,tour).forEach(mid=>{
+    if(t.games.length>=39){skipped++;return;}
+    const gid=tourCreateGame(t,tour,mid);
+    if(gid) made.push(gid);
+  });
+  return {made,skipped};
+}
+/* Namen, Uhrzeiten und Datum der verknüpften Spiele vor einer Änderung merken ... */
+function tourSnap(t,tour){
+  const o={};
+  if(!tour.matches.some(m=>m.gid)) return o;
+  const sc=tourSchedule(tour),st=tourState(tour,tourGameOf(t));
+  tour.matches.forEach(m=>{if(m.gid){const i=st.info[m.id];o[m.id]={name:i.own&&i.final?tourGameName(tour,st,m):null,time:(sc.slots[m.id]||{}).time,date:tour.date};}});
+  return o;
+}
+/* ... und danach nachziehen, solange der Nutzer sie nicht selbst geändert hat */
+function tourSync(t,tour,old){
+  if(!old||!Object.keys(old).length) return;
+  const sc=tourSchedule(tour),st=tourState(tour,tourGameOf(t));
+  tour.matches.forEach(m=>{
+    const o=old[m.id];
+    if(!o||!m.gid) return;
+    const g=gameById(t,m.gid);
+    if(!g) return;
+    const i=st.info[m.id],time=(sc.slots[m.id]||{}).time;
+    if(time!==undefined&&o.time!==undefined&&g.time===o.time&&time!==o.time) g.time=time;
+    if(g.date===o.date&&tour.date!==o.date) g.date=tour.date;
+    if(o.name&&g.name===o.name&&i.own&&i.final){const nn=tourGameName(tour,st,m);if(nn!==o.name) g.name=nn;}
+  });
+}
+function tourOfGame(t,gid){
+  const a=t.tournaments||[];
+  for(let k=0;k<a.length;k++){const m=a[k].matches.find(x=>x.gid===gid);if(m) return {tour:a[k],m};}
+  return null;
+}
+/* Unsere Spiele eines Turniers in Spielplan-Reihenfolge, mit dem Spiel der App (oder null) */
+function tourOwnList(t,tour){
+  const st=tourState(tour,tourGameOf(t)),sc=tourSchedule(tour),gl=gameList(t),out=[];
+  sc.rounds.forEach(rd=>rd.ids.forEach(id=>{
+    const m=tour.matches.find(x=>x.id===id),i=st.info[id];
+    if(!i.own||!i.final) return;
+    const opp=i.a.id===tour.own?i.b:i.a,sl=sc.slots[id];
+    out.push({mid:id,m,g:(m.gid&&gl.find(x=>x.id===m.gid))||null,opp:tourSideText(opp),time:sl.time,field:sl.field,
+      label:m.k==='g'?(tour.groups.find(g=>g.id===m.g)||{}).name+' · Runde '+m.r:m.label,res:i.res,ownIsA:i.a.id===tour.own,k:m.k});
+  }));
+  return out;
+}
+
 /* ---------- CSV (Semikolon, für Excel und Numbers) ---------- */
 const csvCell=v=>{
   let s=v===null||v===undefined?'':typeof v==='number'?String(v).replace('.',','):String(v);
@@ -1532,7 +1864,7 @@ function demoTeam(){
 /* ---------- Zustand und Speicher ---------- */
 const LS_KEY='aufstellung.v1';
 const state={teams:[],activeId:null,tomb:[]};
-const ui={tab:'spieltag',report:null,tour:{id:null,sub:'plan',only:false},period:0,setupOpen:true,stale:false,edit:false,goal:null,refocus:null,statMode:'played',statSort:'viel'};
+const ui={tab:'spieltag',report:null,gsel:null,tour:{id:null,sub:'plan',only:false},period:0,setupOpen:true,stale:false,edit:false,goal:null,refocus:null,statMode:'played',statSort:'viel'};
 const sync={state:'local'};
 let dbApi=null,dbUid=null,dlApi=null;const saveTimers={};
 try{if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(d=>{dlApi=d||null;},()=>{});}catch(e){}
@@ -1940,37 +2272,93 @@ function runSuggest(){
   const el=document.getElementById('pitchTop');
   if(el) el.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
 }
+const BAR_ICON='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+function barBtn(cls,label,name,meta,onclick,aria){
+  const btn=h('button',{class:cls,type:'button','aria-haspopup':'dialog','aria-label':aria||null,onclick},
+    h('span',{class:'gt'},h('span',{class:'gl'},label),h('b',{class:'gn'},name),h('span',{class:'gm'},meta)));
+  btn.insertAdjacentHTML('beforeend',BAR_ICON);
+  return btn;
+}
+function gameBar(t){
+  const n=t.games.length+1,y=new Date().getFullYear(),cur=tourOfGame(t,t.cur.id);
+  const meta=[cur?cur.tour.name:null,fmtGameDate(t.cur,y),gameStatus({match:t.match,live:t.live}),n>1?n+' Spiele':null].filter(Boolean).join(' · ');
+  return barBtn('gbar','Spiel',t.cur.name,meta,()=>openGames());
+}
+/* Turnier-Leiste (nur wenn es Turniere gibt): zeigt das Turnier des Spiels und das nächste eigene Spiel */
+function tourBar(t){
+  const tours=t.tournaments||[];
+  if(!tours.length) return null;
+  const cur=tourOfGame(t,t.cur.id),tour=cur?cur.tour:tours.find(x=>x.id===ui.gsel)||tours.find(x=>x.id===ui.tour.id)||tours[0];
+  const list=tourOwnList(t,tour),next=list.find(x=>!x.res&&!(x.g&&gameStatus(x.g)==='Gespielt'))||null;
+  const meta=!tour.own?'Wähle in den Einstellungen eure Mannschaft':next?'Nächstes Spiel: '+(next.time?next.time+' Uhr · ':'')+'gegen '+next.opp:list.length?'Alle eigenen Spiele gespielt':'Eure Spiele stehen noch nicht fest';
+  return barBtn('gbar tbar','Turnier',tour.name,meta,()=>openGames(tour.id),'Turnier '+tour.name+', Spiele wählen');
+}
 /* ---------- Spiele: auswählen, anlegen, bearbeiten ---------- */
 function gotoGame(id){
   const g=T().games.find(x=>x.id===id);
   ui.period=0;ui.stale=false;ui.edit=false;ui.goal=null;ui.setupOpen=!(g&&g.match.lineups.length);
   commit(t=>{switchGame(t,id);});
 }
-function gameBar(t){
-  const n=t.games.length+1,y=new Date().getFullYear();
-  const meta=[fmtGameDate(t.cur,y),gameStatus({match:t.match,live:t.live}),n>1?n+' Spiele':null].filter(Boolean).join(' · ');
-  const btn=h('button',{class:'gbar',type:'button','aria-haspopup':'dialog',onclick:openGames},
-    h('span',{class:'gt'},h('span',{class:'gl'},'Spiel'),h('b',{class:'gn'},t.cur.name),h('span',{class:'gm'},meta)));
-  btn.insertAdjacentHTML('beforeend','<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
-  return btn;
-}
-function openGames(){
+/* sel: Turnier-id oder 'single'; ohne Angabe das Turnier des aktuellen Spiels */
+function openGames(sel0){
   openSheet('Spiele',(b,close)=>{
-    const t=T(),y=new Date().getFullYear(),locked=gameLocked(t);
-    b.append(h('p',{class:'mute small'},'Plane mehrere Spiele im Voraus. Jedes Spiel hat seine eigene Anwesenheit, Spielform, Aufstellung, Spieluhr sowie Feld und Tore. Kader und Bewertungen gelten für alle Spiele.'));
-    const ul=h('ul',{class:'pick games'});
-    gameList(t).forEach(g=>ul.append(h('li',{},
-      h('button',{type:'button',class:g.active?'on':null,'aria-current':g.active?'true':null,onclick:()=>{
-        if(g.active){close();return;}
-        if(locked){toast('Beende zuerst das laufende Spiel.');return;}
-        gotoGame(g.id);close();
-      }},
-        h('span',{class:'a'},g.name),
-        h('span',{class:'b'},[fmtGameDate(g,y),g.match.field+'+1 · '+g.match.periods+' × '+g.match.minutes+' Min',gameStatus(g),g.us!==null&&g.them!==null?g.us+' : '+g.them:null].filter(Boolean).join(' · ')),
-        h('span',{class:'c'},g.active?'✓':'')))));
-    b.append(ul,h('div',{class:'row wrap'},
-      h('button',{class:'btn',type:'button',onclick:()=>{close();openGameForm('new');}},'Neues Spiel'),
-      h('button',{class:'btn ghost',type:'button',onclick:()=>{close();openGameForm('edit');}},'Dieses Spiel bearbeiten')));
+    const draw=()=>{
+      const t=T(),y=new Date().getFullYear(),locked=gameLocked(t),tours=t.tournaments||[],kids=[];
+      const cur=tourOfGame(t,t.cur.id),pad=n=>String(n).padStart(2,'0'),d=new Date(),today=d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+      let sel=typeof sel0==='string'?sel0:ui.gsel;
+      if(!(sel==='single'||tours.some(x=>x.id===sel))) sel=null;
+      if(!sel) sel=cur?cur.tour.id:(tours.find(x=>x.date===today)||{}).id||'single';
+      if(!tours.length) sel='single';
+      kids.push(h('p',{class:'mute small'},tours.length?'Wähle das Turnier und dann das Spiel, das du vorbereiten oder live aufnehmen willst. Jedes Spiel hat seine eigene Anwesenheit, Aufstellung, Spieluhr sowie Feld und Tore.':'Plane mehrere Spiele im Voraus. Jedes Spiel hat seine eigene Anwesenheit, Spielform, Aufstellung, Spieluhr sowie Feld und Tore. Kader und Bewertungen gelten für alle Spiele.'));
+      if(tours.length) kids.push(h('div',{class:'chips',role:'tablist','aria-label':'Turnier oder Einzelspiele'},
+        tours.map(x=>h('button',{class:'chip',type:'button',role:'tab','aria-selected':String(x.id===sel),'aria-pressed':String(x.id===sel),onclick:()=>{ui.gsel=x.id;sel0=x.id;draw();}},x.name)).concat([
+        h('button',{class:'chip',type:'button',role:'tab','aria-selected':String(sel==='single'),'aria-pressed':String(sel==='single'),onclick:()=>{ui.gsel='single';sel0='single';draw();}},'Einzelspiele')])));
+      const ul=h('ul',{class:'pick games'});
+      if(sel==='single'){
+        const singles=gameList(t).filter(g=>!tourOfGame(t,g.id));
+        singles.forEach(g=>ul.append(h('li',{},
+          h('button',{type:'button',class:g.active?'on':null,'aria-current':g.active?'true':null,onclick:()=>{
+            if(g.active){close();return;}
+            if(locked){toast('Beende zuerst das laufende Spiel.');return;}
+            gotoGame(g.id);close();
+          }},
+            h('span',{class:'a'},g.name),
+            h('span',{class:'b'},[fmtGameDate(g,y),g.match.field+'+1 · '+g.match.periods+' × '+g.match.minutes+' Min',gameStatus(g),g.us!==null&&g.them!==null?g.us+' : '+g.them:null].filter(Boolean).join(' · ')),
+            h('span',{class:'c'},g.active?'✓':'')))));
+        if(!singles.length) kids.push(h('p',{class:'mute small'},'Hier liegen keine Einzelspiele. Die Spiele des Turniers findest du beim Turnier.'));
+      }else{
+        const tour=tours.find(x=>x.id===sel),list=tourOwnList(t,tour),missing=tourMissingGames(t,tour);
+        if(!tour.own) kids.push(h('p',{class:'warn'},'In diesem Turnier ist keine eigene Mannschaft gewählt. Tippe bei den Turnier-Einstellungen auf „Wir“ hinter eurem Namen.'));
+        list.forEach(x=>{
+          const active=!!(x.g&&x.g.active),sc=x.g&&x.g.us!==null&&x.g.them!==null?x.g.us+' : '+x.g.them:null;
+          ul.append(h('li',{},h('button',{type:'button',class:active?'on':null,'aria-current':active?'true':null,onclick:()=>{
+            if(active){close();return;}
+            if(openTourGame(tour.id,x.mid)) close();
+          }},
+            h('span',{class:'a'},'gegen '+x.opp),
+            h('span',{class:'b'},[(x.time?x.time+' Uhr · ':'')+'Feld '+x.field,x.label,x.g?gameStatus(x.g):'noch nicht angelegt',sc].filter(Boolean).join(' · ')),
+            h('span',{class:'c'},active?'✓':''))));
+        });
+        if(tour.own&&!list.length) kids.push(h('p',{class:'mute small'},'Noch steht kein eigenes Spiel fest. Die Spiele der Endrunde erscheinen hier, sobald die Gruppen entschieden sind.'));
+        if(missing.length) kids.push(h('p',{class:'mute small'},'Tippe auf ein Spiel, um es anzulegen und zu öffnen.'));
+      }
+      if(ul.children.length) kids.push(ul);
+      if(sel!=='single'){
+        const tour=tours.find(x=>x.id===sel),missing=tourMissingGames(t,tour);
+        const row=h('div',{class:'row wrap'});
+        if(missing.length>1) row.append(h('button',{class:'btn ghost',type:'button',onclick:()=>{
+          let r=null;commit(tt=>{const x=tt.tournaments.find(q=>q.id===tour.id);if(x) r=tourEnsureGames(tt,x);});
+          toast(r&&r.made.length?r.made.length+' Spiele angelegt.':'Es wurde nichts angelegt. Die App speichert höchstens 40 Spiele.');draw();
+        }},'Alle fehlenden Spiele anlegen'));
+        row.append(h('button',{class:'btn ghost',type:'button',onclick:()=>{ui.tab='turnier';ui.tour.id=tour.id;close();render();window.scrollTo(0,0);}},'Zum Turnier'));
+        kids.push(row);
+      }
+      kids.push(h('div',{class:'row wrap'},
+        h('button',{class:'btn',type:'button',onclick:()=>{close();openGameForm('new');}},'Neues Spiel'),
+        h('button',{class:'btn ghost',type:'button',onclick:()=>{close();openGameForm('edit');}},'Dieses Spiel bearbeiten')));
+      b.replaceChildren(...kids);
+    };
+    draw();
   });
 }
 function openGameForm(mode){
@@ -2036,6 +2424,7 @@ function viewSpieltag(t){
   const view=stored.length===m.periods?stored:Array.from({length:m.periods},()=>({}));
   ui.period=clamp(ui.period,0,m.periods-1);
   const played=playedCounts(view);
+  const tb=tourBar(t);if(tb) root.append(tb);
   root.append(gameBar(t));
 
   const body=h('div',{class:'sbody'});
@@ -2612,6 +3001,7 @@ function viewLive(t){
   const root=h('div',{});
   if(t.demo) root.append(demoBanner());
   const L=t.live;
+  const tb=tourBar(t);if(tb) root.append(tb);
   root.append(gameBar(t));
   root.append(h('h2',{class:'lab'},'Live-Spiel'));
   if(!L){
@@ -2783,8 +3173,7 @@ const curTour=t=>{
   const a=t.tournaments||[];
   return a.find(x=>x.id===ui.tour.id)||a[0]||null;
 };
-const tourGameOf=t=>{const gl=gameList(t);return id=>{const g=gl.find(x=>x.id===id);return g?{us:g.us,them:g.them}:null;};};
-function updTour(tid,fn){commit(t=>{const x=(t.tournaments||[]).find(q=>q.id===tid);if(x) fn(x,t);});}
+function updTour(tid,fn){commit(t=>{const x=(t.tournaments||[]).find(q=>q.id===tid);if(!x) return;const old=tourSnap(t,x);fn(x,t);tourSync(t,x,old);});}
 async function shareTour(tour,st){
   const text=tourText(tour,st);
   if(navigator.share){
@@ -2824,9 +3213,11 @@ function viewTurnier(t){
   root.append(h('h2',{class:'rep-t',style:'margin-top:2px'},tour.name),h('p',{class:'mute small',style:'margin:2px 0 0'},meta),
     h('p',{class:'mute small',style:'margin:2px 0 10px'},st.done+' von '+st.total+' Spielen gespielt'));
   root.append(h('div',{class:'row wrap',style:'margin-bottom:12px'},
+    h('button',{class:'btn ghost sm',type:'button',onclick:()=>openPlanEditor(tour.id)},'Spielplan bearbeiten'),
     h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTourSetup(tour.id)},'Einstellungen'),
     h('button',{class:'btn ghost sm',type:'button',onclick:()=>shareTour(tour,st)},navigator.share?'Teilen':'Plan kopieren'),
     h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTourSetup(null)},'Neues Turnier')));
+  root.append(chkBanner(tour));
   const subs=[['plan','Spielplan'],['table','Tabellen'],['ko','Endrunde']];
   root.append(h('div',{class:'chips tosub',role:'tablist'},subs.map(o=>h('button',{class:'chip',type:'button',role:'tab','aria-selected':String(ui.tour.sub===o[0]),'aria-pressed':String(ui.tour.sub===o[0]),onclick:()=>{ui.tour.sub=o[0];render();}},o[1]))));
   const own=tour.own;
@@ -2836,9 +3227,22 @@ function viewTurnier(t){
       const i=st.info[next.id],sl=sc.slots[next.id],opp=i.a.id===own?i.b:i.a;
       root.append(h('div',{class:'tonext'},h('span',{class:'legend'},'Euer nächstes Spiel'),
         h('b',{},(sl.time?sl.time+' Uhr · ':'')+'Feld '+sl.field+' · gegen '+tourSideText(opp)),
-        h('small',{},next.k==='g'?(tour.groups.find(g=>g.id===next.g)||{}).name+' · Runde '+next.r:next.label)));
+        h('small',{},next.k==='g'?(tour.groups.find(g=>g.id===next.g)||{}).name+' · Runde '+next.r:next.label),
+        h('div',{class:'row wrap',style:'margin-top:8px'},
+          h('button',{class:'btn sm',type:'button',onclick:()=>openTourGame(tour.id,next.id,'spieltag')},'Aufstellung planen'),
+          h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTourGame(tour.id,next.id,'live')},'Live starten'))));
     }else if(own&&st.done>=st.total&&st.total>0) root.append(h('p',{class:'mute small'},'Alle Spiele sind gespielt.'));
-    if(own) root.append(h('div',{class:'chips',style:'margin:10px 0 0'},h('button',{class:'chip',type:'button','aria-pressed':String(!!ui.tour.only),onclick:()=>{ui.tour.only=!ui.tour.only;render();}},'Nur unsere Spiele')));
+    if(own){
+      const missing=tourMissingGames(t,tour);
+      if(missing.length) root.append(h('div',{class:'tonext'},h('span',{class:'legend'},'Unsere Spiele in der App'),
+        h('b',{},missing.length===1?'Für ein Spiel fehlt noch das Spiel in der App.':'Für '+missing.length+' Spiele fehlt noch das Spiel in der App.'),
+        h('small',{},'Mit Aufstellung, Spieluhr und Toren. Das Ergebnis kommt automatisch in die Tabelle.'),
+        h('div',{class:'row wrap',style:'margin-top:8px'},h('button',{class:'btn sm',type:'button',onclick:()=>{
+          let r=null;commit(tt=>{const x=tt.tournaments.find(q=>q.id===tour.id);if(x) r=tourEnsureGames(tt,x);});
+          toast(r&&r.made.length?(r.made.length===1?'Ein Spiel angelegt.':r.made.length+' Spiele angelegt.')+(r.skipped?' '+r.skipped+' nicht, die App speichert höchstens 40 Spiele.':''):'Es wurde nichts angelegt. Die App speichert höchstens 40 Spiele.');
+        }},'Fehlende Spiele anlegen'))));
+      root.append(h('div',{class:'chips',style:'margin:10px 0 0'},h('button',{class:'chip',type:'button','aria-pressed':String(!!ui.tour.only),onclick:()=>{ui.tour.only=!ui.tour.only;render();}},'Nur unsere Spiele')));
+    }
     let shown=0;
     sc.rounds.forEach(rd=>{
       const ms=rd.ids.map(id=>tour.matches.find(m=>m.id===id)).filter(m=>!ui.tour.only||st.info[m.id].own);
@@ -2883,10 +3287,10 @@ function openTourSetup(tid){
   if(tid&&!edit) return;
   if(!edit&&(t0.tournaments||[]).length>=10){toast('Mehr als 10 Turniere gehen nicht. Lösche ein altes.');return;}
   const mkTeams=(g,n)=>{const a=[];for(let i=0;i<n;i++) a.push({name:''});return a;};
-  const D=edit?{name:edit.name,date:edit.date,start:edit.start,dur:edit.dur,pause:edit.pause,fields:edit.fields,tie:edit.tie,semis:edit.semis,
+  const D=edit?{name:edit.name,date:edit.date,start:edit.start,dur:edit.dur,pause:edit.pause,fields:edit.fields,field:edit.field,periods:edit.periods||1,tie:edit.tie,semis:edit.semis,
       groups:edit.groups.map(g=>({id:g.id,name:g.name,teams:edit.teams.filter(x=>x.g===g.id).map(x=>({id:x.id,name:x.name}))})),
       own:edit.own}
-    :{name:'',date:'',start:'',dur:10,pause:5,fields:2,tie:'diff',semis:true,
+    :{name:'',date:'',start:'',dur:10,pause:5,fields:2,field:null,periods:1,tie:'diff',semis:true,
       groups:['Gruppe A','Gruppe B'].map(n=>({name:n,teams:mkTeams(n,5)})),own:'0:0'};
   if(!edit) D.groups[0].teams[0].name=t0.name;
   const ownKey=(gi,i)=>gi+':'+i;
@@ -2904,6 +3308,10 @@ function openTourSetup(tid){
         inp('tPause','Pause (Min)','number',D.pause,v=>{D.pause=v;},{inputmode:'numeric',min:'0',max:'60'}),
         inp('tFields','Felder','number',D.fields,v=>{D.fields=v;},{inputmode:'numeric',min:'1',max:'8'})));
       kids.push(h('p',{class:'mute small',style:'margin:6px 0 0'},'So viele Spiele laufen gleichzeitig. Daraus entstehen die Uhrzeiten im Spielplan. Ohne „Erstes Spiel um“ gibt es keine Uhrzeiten.'));
+      kids.push(h('div',{class:'fld',style:'margin-top:14px'},h('span',{class:'fl'},'Spielform für eure Spiele in der App ',h('span',{},'Feldgröße')),
+        chips([[null,'wie aktuelles Spiel'],[4,'4+1'],[5,'5+1'],[6,'6+1'],[7,'7+1']],D.field,v=>{D.field=v;})));
+      kids.push(h('div',{class:'fld'},h('span',{class:'fl'},'Abschnitte je Spiel ',h('span',{},'die Spielzeit wird darauf verteilt')),
+        chips([1,2,3,4].map(n=>[n,String(n)]),D.periods,v=>{D.periods=v;})));
       kids.push(h('div',{class:'fld',style:'margin-top:14px'},h('span',{class:'fl'},'Gleichstand in der Tabelle ',h('span',{},'wer vorn liegt')),
         chips([['diff','Tordifferenz zuerst'],['direct','Direkter Vergleich zuerst']],D.tie,v=>{D.tie=v;})));
       if(!edit||D.groups.length===2) kids.push(h('div',{class:'fld'},h('span',{class:'fl'},'Endrunde bei 2 Gruppen ',h('span',{},'Halbfinale für die Ersten und Zweiten')),
@@ -2936,18 +3344,19 @@ function openTourSetup(tid){
         if(edit){
           const own=D.own&&edit.teams.some(x=>x.id===D.own)?D.own:null;
           updTour(edit.id,x=>{
-            x.name=str(D.name,40)||x.name;x.date=normDate(D.date);x.start=normTime(D.start);x.dur=dur;x.pause=pause;x.fields=fields;x.tie=D.tie;x.semis=D.semis;x.own=own;
+            x.name=str(D.name,40)||x.name;x.date=normDate(D.date);x.start=normTime(D.start);x.dur=dur;x.pause=pause;x.fields=fields;x.field=D.field;x.periods=D.periods;x.tie=D.tie;x.semis=D.semis;x.own=own;
             D.groups.forEach(g=>{const G=x.groups.find(q=>q.id===g.id);if(G) G.name=str(g.name,20)||G.name;g.teams.forEach(tm=>{const T3=x.teams.find(q=>q.id===tm.id);if(T3) T3.name=str(tm.name,24)||T3.name;});});
           });
           close();toast('Turnier gespeichert.');
         }else{
           const k=D.own.split(':').map(Number);
-          const tour=buildTournament({name:D.name,date:D.date,start:D.start,dur,pause,fields,tie:D.tie,semis:D.semis,
+          const tour=buildTournament({name:D.name,date:D.date,start:D.start,dur,pause,fields,field:D.field,periods:D.periods,tie:D.tie,semis:D.semis,
             groups:D.groups.map((g,gi)=>({name:g.name,teams:g.teams.map((x,i)=>({name:x.name,own:gi===k[0]&&i===k[1]}))}))});
           if(!tour){msg.textContent='Jede Gruppe braucht mindestens zwei Teams.';return;}
-          commit(tt=>{tt.tournaments=(tt.tournaments||[]).concat([tour]);});
+          let made=0,skipped=0;
+          commit(tt=>{tt.tournaments=(tt.tournaments||[]).concat([tour]);const r=tourEnsureGames(tt,tt.tournaments[tt.tournaments.length-1]);made=r.made.length;skipped=r.skipped;});
           ui.tour.id=tour.id;ui.tour.sub='plan';ui.tour.only=false;
-          close();toast('Turnier angelegt: '+tour.matches.filter(m=>m.k==='g').length+' Gruppenspiele'+(tour.matches.some(m=>m.k==='k')?' und '+tour.matches.filter(m=>m.k==='k').length+' Spiele in der Endrunde':'')+'.');
+          close();toast('Turnier angelegt: '+tour.matches.filter(m=>m.k==='g').length+' Gruppenspiele'+(tour.matches.some(m=>m.k==='k')?' und '+tour.matches.filter(m=>m.k==='k').length+' Spiele in der Endrunde':'')+(made?'. '+(made===1?'Euer Spiel':'Eure '+made+' Spiele')+' liegen in der App bereit.':'.')+(skipped?' Die App speichert höchstens 40 Spiele.':''));
         }
       };
       row.append(h('button',{class:'btn',type:'button',onclick:save},edit?'Speichern':'Turnier anlegen'));
@@ -2962,6 +3371,28 @@ function openTourSetup(tid){
   });
 }
 
+/* eigenes Turnierspiel in der App öffnen; fehlt das Spiel, wird es angelegt. tab: 'live', 'spieltag' oder leer (aktueller Reiter) */
+function openTourGame(tid,mid,tab){
+  const t0=T(),tour0=(t0.tournaments||[]).find(x=>x.id===tid),m0=tour0&&tour0.matches.find(x=>x.id===mid);
+  if(!m0) return false;
+  const have=m0.gid&&gameById(t0,m0.gid)?m0.gid:null;
+  if(have&&have!==t0.cur.id&&gameLocked(t0)){toast('Beende zuerst das laufende Spiel.');return false;}
+  if(!have&&gameLocked(t0)){toast('Beende zuerst das laufende Spiel.');return false;}
+  if(!have&&t0.games.length>=39){toast('Die App speichert höchstens 40 Spiele je Mannschaft. Lösche alte Spiele.');return false;}
+  let ok=false;
+  ui.period=0;ui.stale=false;ui.edit=false;ui.goal=null;
+  commit(t=>{
+    const x=t.tournaments.find(q=>q.id===tid);
+    const id=have||(x?tourCreateGame(t,x,mid):null);
+    if(!id) return;
+    switchGame(t,id);
+    ui.setupOpen=!t.match.lineups.length;
+    if(tab) ui.tab=tab;
+    ok=true;
+  });
+  if(ok){window.scrollTo(0,0);if(!have) toast('Spiel angelegt: '+T().cur.name);}
+  return ok;
+}
 /* ---------- Ein Spiel des Turniers ---------- */
 function openMatchSheet(tid,mid){
   const find=()=>{const t=T(),tour=(t.tournaments||[]).find(x=>x.id===tid),m=tour&&tour.matches.find(x=>x.id===mid);return tour&&m?{t,tour,m}:null;};
@@ -2976,6 +3407,7 @@ function openMatchSheet(tid,mid){
       const kids=[h('p',{class:'mute small'},[sl.time?sl.time+' Uhr':null,'Feld '+sl.field,m.k==='k'&&m.place?'um Platz '+m.place:null].filter(Boolean).join(' · '))];
       if(!i.final){
         kids.push(h('div',{class:'tonext'},h('b',{},nameA+' gegen '+nameB),h('small',{},'Die Mannschaften stehen noch nicht fest. Sobald die davor liegenden Spiele gespielt sind, kannst du das Ergebnis eintragen.')));
+        kids.push(h('button',{class:'btn ghost sm',type:'button',onclick:()=>{close();openPlanEditor(tid,mid);}},'Paarung ändern'));
         if(i.a.prov||i.b.prov) kids.push(h('p',{class:'mute small'},'Aktuell würde es so aussehen: '+(i.a.final?nameA:(i.a.prov||nameA))+' gegen '+(i.b.final?nameB:(i.b.prov||nameB))+'.'));
         b.replaceChildren(...kids);return;
       }
@@ -3023,21 +3455,14 @@ function openMatchSheet(tid,mid){
         kids.push(h('div',{style:'margin-top:16px'},
           h('p',{class:'mute small',style:'margin:0 0 8px'},'Lege für dieses Spiel ein Spiel in der App an. Dort planst du die Aufstellung, nutzt die Spieluhr und trägst Tore ein. Das Ergebnis kommt dann automatisch in die Tabelle.'),
           h('button',{class:'btn bib wide',type:'button',disabled:full?true:null,onclick:()=>{
-            const opp=i.a.id===tour.own?nameB:nameA,label=m.k==='g'?'Gr. '+m.g+' R'+m.r:m.label;
-            const ours=m.ra===null?null:(i.a.id===tour.own?m.ra:m.rb),theirs=m.ra===null?null:(i.a.id===tour.own?m.rb:m.ra);
             let gid=null;
-            commit(tt=>{
-              const x=tt.tournaments.find(q=>q.id===tid),mm=x&&x.matches.find(q=>q.id===mid);
-              if(!mm) return;
-              gid=addGame(tt,{name:label+' gegen '+opp,date:x.date,time:sc.slots[mid].time,copy:true});
-              const g=tt.games.find(q=>q.id===gid);
-              if(g&&ours!==null){g.us=ours;g.them=theirs;}
-              mm.gid=gid;mm.ra=null;mm.rb=null;mm.pen=mm.pen;
-            });
-            toast('Spiel angelegt: '+label+' gegen '+opp);
+            commit(tt=>{const x=tt.tournaments.find(q=>q.id===tid);if(x) gid=tourCreateGame(tt,x,mid);});
+            const g=gid&&gameById(T(),gid);
+            toast(g?'Spiel angelegt: '+g.name:'Das Spiel konnte nicht angelegt werden.');
             draw();
           }},'Spiel in der App anlegen'),full?h('p',{class:'mute small'},'Die App kann höchstens 40 Spiele je Mannschaft speichern. Lösche alte Spiele.'):null));
       }
+      kids.push(h('div',{class:'row wrap',style:'margin-top:14px'},h('button',{class:'btn ghost sm',type:'button',onclick:()=>{close();openPlanEditor(tid,mid);}},'Paarung ändern')));
       b.replaceChildren(...kids);
     };
     draw();
@@ -3074,87 +3499,197 @@ function openTieOrder(tid,gid){
   });
 }
 
-/* ---------- Endrunde bearbeiten ---------- */
-function openKoEditor(tid){
-  openSheet('Endrunde bearbeiten',(b,close)=>{
-    const draw=()=>{
-      const t=T(),tour=(t.tournaments||[]).find(x=>x.id===tid);
-      if(!tour){close();return;}
-      const ks=tour.matches.filter(m=>m.k==='k'),kids=[];
-      kids.push(h('p',{class:'mute small'},'Eine Endrunde entsteht automatisch, wenn es zwei Gruppen gibt. Hier kannst du Spiele löschen oder eigene Spiele ergänzen, etwa bei drei oder vier Gruppen.'));
-      const gen=h('div',{class:'row wrap',style:'margin:0 0 10px'});
-      if(tour.groups.length===2) gen.append(h('button',{class:'btn ghost sm',type:'button',onclick:async()=>{
-        const used=ks.some(m=>m.ra!==null||m.gid);
-        const ok=!used||await ask('Endrunde neu erzeugen?','Die Spiele der Endrunde werden ersetzt. Eingetragene Ergebnisse und verknüpfte Spiele der Endrunde gehen verloren (die Spiele bleiben in der App).','Neu erzeugen',true);
-        if(!ok){openKoEditor(tid);return;}
-        updTour(tid,x=>{x.matches=x.matches.filter(m=>m.k==='g').concat(genKnockout(x));});
-        draw2();
-      }},'Standard-Endrunde neu erzeugen'));
-      const draw2=()=>{b.replaceChildren();draw();};
-      kids.push(gen);
-      const ul=h('ul',{class:'pick games'});
-      ks.forEach(m=>{
-        const label=m.label||'Spiel';
-        ul.append(h('li',{},h('div',{class:'gi'},
-          h('span',{class:'a'},label),
-          h('span',{class:'b'},srcText(tour,m.a)+' – '+srcText(tour,m.b)+(m.place?' · Sieger wird Platz '+m.place:'')),
-          h('button',{class:'xbtn',type:'button','aria-label':label+' löschen',style:'grid-row:1/3;grid-column:2;align-self:center',onclick:async()=>{
-            const dep=tour.matches.filter(q=>q.k==='k'&&q!==m&&((q.a.m===m.id)||(q.b.m===m.id)));
-            const ok=await ask('Spiel löschen?',label+(dep.length?' wird gelöscht. Auch '+dep.map(q=>q.label||'Spiel').join(', ')+' hängt davon ab und wird mitgelöscht.':' wird gelöscht.'),'Löschen',true);
-            if(!ok){openKoEditor(tid);return;}
-            updTour(tid,x=>{
-              const gone=new Set([m.id]);let ch=true;
-              while(ch){ch=false;x.matches.forEach(q=>{if(!gone.has(q.id)&&q.k==='k'&&((q.a.m&&gone.has(q.a.m))||(q.b.m&&gone.has(q.b.m)))){gone.add(q.id);ch=true;}});}
-              x.matches=x.matches.filter(q=>!gone.has(q.id));
-            });
-            openKoEditor(tid);
-          }},'✕'))));
+/* ---------- Spielplan prüfen und bearbeiten ---------- */
+function chkSummary(c){
+  const n=c.errs+c.warns;
+  if(!n) return 'Spielplan geprüft: alles stimmig';
+  return [c.errs?c.errs+' Fehler':null,c.warns?c.warns+(c.warns===1?' Hinweis':' Hinweise'):null].filter(Boolean).join(' und ')+' im Spielplan';
+}
+function chkBanner(tour){
+  const c=tourCheck(tour),n=c.errs+c.warns;
+  return h('button',{class:'tochk '+(c.errs?'t-bad':n?'t-warn':'t-ok'),type:'button','aria-label':chkSummary(c)+'. Details öffnen',onclick:()=>openTourCheck(tour.id)},
+    h('span',{class:'ico','aria-hidden':'true'},c.errs?'✕':n?'!':'✓'),h('span',{class:'tt'},chkSummary(c)),h('span',{class:'go'},'Ansehen'));
+}
+function chkList(c,onItem,label){
+  const ul=h('ul',{class:'chk'});
+  c.items.forEach(x=>ul.append(h('li',{class:'l-'+x.lvl},
+    h('span',{class:'ico','aria-hidden':'true'},x.lvl==='err'?'✕':x.lvl==='warn'?'!':'i'),
+    h('span',{class:'tx'},x.text),
+    x.mid&&onItem?h('button',{class:'btn ghost sm',type:'button',onclick:()=>onItem(x)},label||'Ansehen'):null)));
+  return ul;
+}
+function openTourCheck(tid){
+  openSheet('Spielplan prüfen',(b,close)=>{
+    const tour=(T().tournaments||[]).find(x=>x.id===tid);
+    if(!tour){close();return;}
+    const c=tourCheck(tour);
+    b.append(h('p',{class:'mute small'},'Die Kontrolle prüft, ob der Plan stimmt: jede Paarung nur einmal, niemand zweimal in einer Runde, alle Gruppenspiele da und die Endrunde in der richtigen Reihenfolge.'),
+      h('p',{class:'chk-s '+(c.errs?'t-bad':c.warns?'t-warn':'t-ok')},chkSummary(c)));
+    if(c.items.length) b.append(chkList(c,x=>{close();openPlanEditor(tid,x.mid);},'Zum Spiel'));
+    b.append(h('div',{class:'row wrap'},
+      h('button',{class:'btn',type:'button',onclick:()=>{close();openPlanEditor(tid);}},'Spielplan bearbeiten'),
+      h('button',{class:'btn ghost',type:'button',onclick:close},'Schließen')));
+  });
+}
+const openKoEditor=tid=>openPlanEditor(tid,'ko');
+/* Spielplan bearbeiten: jedes Spiel mit Auswahlfeldern aus den Mannschaften des Turniers, Kontrolle oben. focus: Spiel-id oder 'ko' */
+function openPlanEditor(tid,focus,scroll){
+  const F={g:null,a:'',b:'',r:1,ka:'',kb:'',kr:2,kp:'',kl:''};
+  openSheet('Spielplan bearbeiten',(b,close)=>{
+    const find=()=>(T().tournaments||[]).find(x=>x.id===tid);
+    if(!find()){close();return;}
+    /* eine Änderung der Paarung, mit Rückfrage, wenn Ergebnisse oder verknüpfte Spiele betroffen sind */
+    const change=async(m,na,nb,key)=>{
+      const tour=find(),imp=tourSidesImpact(tour,m.id,na,nb);
+      if(imp.error){toast(imp.error);draw();return;}
+      if(!imp.changed) return;
+      if(!imp.swapped&&(imp.cleared||imp.unlinked)){
+        const sc=b.scrollTop,parts=[];
+        if(imp.cleared) parts.push(imp.cleared===1?'Ein eingetragenes Ergebnis geht verloren.':imp.cleared+' eingetragene Ergebnisse gehen verloren.');
+        if(imp.unlinked) parts.push((imp.unlinked===1?'Ein Spiel in der App wird vom Turnier gelöst':imp.unlinked+' Spiele in der App werden vom Turnier gelöst')+' und bleibt dort erhalten.');
+        const ok=await ask('Paarung ändern?',(m.label||'Dieses Spiel')+': '+parts.join(' '),'Ändern',true);
+        if(ok) updTour(tid,x=>{tourSetSides(x,m.id,na,nb);});
+        openPlanEditor(tid,m.id,sc);
+        return;
+      }
+      updTour(tid,x=>{tourSetSides(x,m.id,na,nb);});
+      draw(key);
+    };
+    const remove=async m=>{
+      const tour=find(),dep=m.k==='k'?tour.matches.filter(q=>q.k==='k'&&q!==m&&[q.a,q.b].some(s=>(s.t==='win'||s.t==='lose')&&s.m===m.id)):[];
+      const label=m.k==='k'?(m.label||'Spiel'):tourSrcText(tour,m.a)+' gegen '+tourSrcText(tour,m.b);
+      if(dep.length||m.ra!==null||m.gid){
+        const sc=b.scrollTop;
+        const ok=await ask('Spiel löschen?',label+' wird gelöscht.'+(dep.length?' Auch '+dep.map(q=>q.label||'Spiel').join(', ')+' hängt davon ab und wird mitgelöscht.':'')+(m.ra!==null||dep.some(q=>q.ra!==null)?' Eingetragene Ergebnisse gehen verloren.':'')+(m.gid||dep.some(q=>q.gid)?' Verknüpfte Spiele bleiben in der App.':''),'Löschen',true);
+        if(ok) updTour(tid,x=>{tourRemoveMatch(x,m.id);});
+        openPlanEditor(tid,null,sc);
+        return;
+      }
+      updTour(tid,x=>{tourRemoveMatch(x,m.id);});
+      draw();
+    };
+    const optSel=(opts,cur,disabledVal,attrs,fn)=>{
+      const s=h('select',Object.assign({class:'inp pe-sel',onchange:e=>fn(e.target.value)},attrs)),grp={};
+      opts.forEach(o=>{
+        let par=s;
+        if(o.grp){par=grp[o.grp];if(!par){par=grp[o.grp]=h('optgroup',{label:o.grp});s.append(par);}}
+        const op=h('option',{value:o.v},o.t);
+        if(disabledVal&&o.v===disabledVal) op.disabled=true;
+        par.append(op);
       });
-      kids.push(ul);
-      /* Neues Spiel */
-      const opts=[];
-      tour.groups.forEach(g=>{const n=tour.teams.filter(x=>x.g===g.id).length;for(let r=1;r<=n;r++) opts.push({v:'rank:'+g.id+':'+r,t:r+'. '+g.name});});
-      ks.forEach(m=>{opts.push({v:'win:'+m.id,t:'Sieger '+(m.label||'Spiel')},{v:'lose:'+m.id,t:'Verlierer '+(m.label||'Spiel')});});
-      const sel=(id,label,def)=>{
-        const s=h('select',{class:'inp',id,'aria-label':label});
-        opts.forEach(o=>s.append(h('option',{value:o.v},o.t)));
-        s.selectedIndex=Math.min(def,opts.length-1);
-        return s;
-      };
-      const lab=h('input',{class:'inp',id:'koLab',type:'text',maxlength:40,placeholder:'z. B. Viertelfinale 1','aria-label':'Name des Spiels'});
-      const sa=sel('koA','Erste Mannschaft',0),sb=sel('koB','Zweite Mannschaft',1);
-      const plc=h('select',{class:'inp',id:'koP','aria-label':'Platz des Siegers'});
+      if(cur&&!opts.some(o=>o.v===cur)) s.prepend(h('option',{value:cur},'?'));
+      s.value=cur;
+      return s;
+    };
+    const row=(tour,m,c,maxR)=>{
+      const mine=c.items.filter(x=>x.mid===m.id),lvl=mine.some(x=>x.lvl==='err')?' t-bad':mine.length?' t-warn':'';
+      const name=m.k==='k'?(m.label||'Spiel'):(tour.groups.find(g=>g.id===m.g)||{}).name+', Runde '+m.r;
+      const opts=tourSideOptions(tour,m),ka=srcKey(m.a),kb=srcKey(m.b);
+      const sa=optSel(opts,ka,kb,{'aria-label':'Erste Mannschaft, '+name,'data-k':'a:'+m.id},v=>change(m,srcParse(v),m.b,'a:'+m.id));
+      const sb=optSel(opts,kb,ka,{'aria-label':'Zweite Mannschaft, '+name,'data-k':'b:'+m.id},v=>change(m,m.a,srcParse(v),'b:'+m.id));
+      const rnd=h('select',{class:'inp pe-sel pe-r','aria-label':(m.k==='k'?'Endrunde':'Runde')+' von '+name,'data-k':'r:'+m.id,onchange:e=>{updTour(tid,x=>{tourSetRound(x,m.id,e.target.value);});draw('r:'+m.id);}});
+      const top=m.k==='k'?4:maxR;
+      for(let r=1;r<=top;r++) rnd.append(h('option',{value:String(r)},(m.k==='k'?'Endrunde ':'Runde ')+r));
+      if(m.r>top) rnd.append(h('option',{value:String(m.r)},(m.k==='k'?'Endrunde ':'Runde ')+m.r));
+      rnd.value=String(m.r);
+      const head=h('div',{class:'pe-h'},m.k==='k'?h('b',{class:'a'},m.label||'Spiel'):null,rnd);
+      if(m.k==='k'){
+        const pl=h('select',{class:'inp pe-sel pe-p','aria-label':'Platz des Siegers, '+name,'data-k':'p:'+m.id,onchange:e=>{updTour(tid,x=>{tourSetPlace(x,m.id,e.target.value?Number(e.target.value):null);});draw('p:'+m.id);}});
+        pl.append(h('option',{value:''},'kein Platz'));
+        for(let p=1;p<=Math.max(tour.teams.length,m.place||0);p++) pl.append(h('option',{value:String(p)},'Sieger Platz '+p));
+        pl.value=m.place?String(m.place):'';
+        head.append(pl);
+      }
+      head.append(h('button',{class:'xbtn',type:'button','aria-label':name+' löschen',onclick:()=>remove(m)},'✕'));
+      return h('li',{class:'pe'+lvl,'data-mid':m.id},head,h('div',{class:'pe-s'},sa,h('span',{class:'vs','aria-hidden':'true'},'gegen'),sb),
+        mine.length?h('ul',{class:'pe-m'},mine.map(x=>h('li',{class:'l-'+x.lvl},x.text))):null,
+        (m.ra!==null||m.gid)?h('p',{class:'mute small pe-n'},[m.ra!==null?'Ergebnis eingetragen':null,m.gid?'Spiel in der App verknüpft':null].filter(Boolean).join(' · ')):null);
+    };
+    const draw=fk=>{
+      const tour=find();
+      if(!tour){close();return;}
+      const sc=b.scrollTop,c=tourCheck(tour),kids=[],G=tourGroups(tour);
+      if(!F.g||!G.some(g=>g.id===F.g)) F.g=G[0].id;
+      kids.push(h('p',{class:'mute small'},'Wähle für jedes Spiel die Mannschaften und die Runde. Ändert sich eine Paarung, prüft die Kontrolle sofort den ganzen Plan.'),
+        h('p',{class:'chk-s '+(c.errs?'t-bad':c.warns?'t-warn':'t-ok')},chkSummary(c)));
+      if(c.items.length) kids.push(chkList(c,x=>{const e=b.querySelector('[data-mid="'+x.mid+'"]');if(e){e.scrollIntoView({block:'center'});e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),1600);}},'Zum Spiel'));
+      /* Gruppenspiele */
+      const gm=tour.matches.filter(m=>m.k==='g'),maxR=Math.min(30,Math.max(1,...gm.map(m=>m.r))+1);
+      kids.push(h('div',{class:'row wrap',style:'margin-top:4px'},h('button',{class:'btn ghost sm',type:'button',onclick:async()=>{
+        const used=gm.filter(m=>m.ra!==null||m.gid).length,sc2=b.scrollTop;
+        const ok=await ask('Gruppenspiele neu verteilen?','Alle Gruppenspiele werden nach „jeder gegen jeden“ neu auf die Runden verteilt.'+(used?' Spiele mit Ergebnis oder verknüpftem Spiel bleiben bei ihrer Paarung, wenn es sie im neuen Plan gibt. Doppelte Spiele mit Ergebnis gehen verloren.':''),'Neu verteilen',!!used);
+        if(ok){updTour(tid,x=>{tourRedistribute(x);});toast('Gruppenspiele neu verteilt.');}
+        openPlanEditor(tid,null,sc2);
+      }},'Gruppenspiele neu verteilen')));
+      G.forEach(g=>{
+        const ms=gm.map((m,i)=>({m,i})).filter(x=>x.m.g===g.id).sort((p,q)=>p.m.r-q.m.r||p.i-q.i).map(x=>x.m);
+        kids.push(h('h3',{class:'lab tor pe-g'},g.name,h('span',{class:'n'},ms.length+' Spiele')));
+        kids.push(h('ul',{class:'pe-l'},ms.map(m=>row(tour,m,c,maxR))));
+      });
+      /* Gruppenspiel hinzufügen */
+      const grp=G.find(g=>g.id===F.g),gOpts=grp.teams.map(id=>({v:id,t:(tour.teams.find(x=>x.id===id)||{}).name||'?',grp:''}));
+      if(!grp.teams.includes(F.a)) F.a=grp.teams[0];
+      if(!grp.teams.includes(F.b)||F.b===F.a) F.b=grp.teams.find(id=>id!==F.a);
+      const gmsg=h('p',{class:'msg',role:'alert'});
+      const gr=h('select',{class:'inp pe-sel','aria-label':'Runde des neuen Spiels',id:'peR',onchange:e=>{F.r=Number(e.target.value);}});
+      for(let r=1;r<=maxR;r++) gr.append(h('option',{value:String(r)},'Runde '+r));
+      gr.value=String(Math.min(F.r,maxR));
+      kids.push(h('p',{class:'legend',style:'margin:16px 0 6px'},'Gruppenspiel hinzufügen'),
+        G.length>1?h('div',{class:'chips'},G.map(g=>h('button',{class:'chip',type:'button','aria-pressed':String(g.id===F.g),onclick:()=>{F.g=g.id;F.a='';F.b='';draw();}},g.name))):null,
+        h('div',{class:'pe-s'},optSel(gOpts,F.a,F.b,{'aria-label':'Erste Mannschaft','id':'peA'},v=>{F.a=v;draw();}),h('span',{class:'vs','aria-hidden':'true'},'gegen'),optSel(gOpts,F.b,F.a,{'aria-label':'Zweite Mannschaft','id':'peB'},v=>{F.b=v;draw();})),
+        h('div',{class:'row wrap',style:'margin-top:8px'},gr,h('button',{class:'btn',type:'button',id:'peAdd',onclick:()=>{
+          const r=tourAddGroupMatch(JSON.parse(JSON.stringify(find())),F.g,F.a,F.b,F.r);
+          if(!r.ok){gmsg.textContent=r.error;return;}
+          updTour(tid,x=>{tourAddGroupMatch(x,F.g,F.a,F.b,F.r);});
+          draw();toast('Gruppenspiel hinzugefügt.');
+        }},'Gruppenspiel hinzufügen')),gmsg);
+      /* Endrunde */
+      const ks=tour.matches.map((m,i)=>({m,i})).filter(x=>x.m.k==='k').sort((p,q)=>p.m.r-q.m.r||p.i-q.i).map(x=>x.m);
+      kids.push(h('h3',{class:'lab tor pe-g',id:'peKo'},'Endrunde',h('span',{class:'n'},ks.length+' Spiele')));
+      if(!ks.length) kids.push(h('p',{class:'mute small'},tour.groups.length===2?'Es gibt noch keine Endrunde.':'Bei '+tour.groups.length+(tour.groups.length===1?' Gruppe':' Gruppen')+' gibt es keine automatische Endrunde. Füge unten die Spiele hinzu.'));
+      if(G.length===2) kids.push(h('div',{class:'row wrap',style:'margin:0 0 8px'},h('button',{class:'btn ghost sm',type:'button',onclick:async()=>{
+        const used=ks.some(m=>m.ra!==null||m.gid),sc2=b.scrollTop;
+        const ok=!used||await ask('Endrunde neu erzeugen?','Die Spiele der Endrunde werden ersetzt. Eingetragene Ergebnisse und verknüpfte Spiele der Endrunde gehen verloren (die Spiele bleiben in der App).','Neu erzeugen',true);
+        if(ok){updTour(tid,x=>{x.matches=x.matches.filter(m=>m.k==='g').concat(genKnockout(x));});toast('Standard-Endrunde erzeugt.');}
+        openPlanEditor(tid,'ko',used?sc2:undefined);
+      }},'Standard-Endrunde neu erzeugen')));
+      if(ks.length) kids.push(h('ul',{class:'pe-l'},ks.map(m=>row(tour,m,c,4))));
+      /* Endrundenspiel hinzufügen */
+      const probe={k:'k',id:'__neu',r:F.kr},kOpts=tourSideOptions(tour,probe);
+      if(!kOpts.some(o=>o.v===F.ka)) F.ka=kOpts[0]?kOpts[0].v:'';
+      if(!kOpts.some(o=>o.v===F.kb)||F.kb===F.ka) F.kb=(kOpts.find(o=>o.v!==F.ka)||{}).v||'';
+      const lab=h('input',{class:'inp',id:'koLab',type:'text',maxlength:40,placeholder:'z. B. Viertelfinale 1','aria-label':'Name des Spiels',value:F.kl,oninput:e=>{F.kl=e.target.value;}});
+      const plc=h('select',{class:'inp pe-sel',id:'koP','aria-label':'Platz des Siegers',onchange:e=>{F.kp=e.target.value;}});
       plc.append(h('option',{value:''},'kein Platz'));
-      for(let p=1;p<=tour.teams.length;p++) plc.append(h('option',{value:String(p)},'Sieger wird Platz '+p+', Verlierer '+(p+1)));
-      const rnd=h('select',{class:'inp',id:'koR','aria-label':'Runde der Endrunde'});
+      for(let p=1;p<=tour.teams.length;p++) plc.append(h('option',{value:String(p)},'Sieger Platz '+p+', Verlierer '+(p+1)));
+      plc.value=F.kp;
+      const rnd=h('select',{class:'inp pe-sel',id:'koR','aria-label':'Runde der Endrunde',onchange:e=>{F.kr=Number(e.target.value);draw();}});
       for(let r=1;r<=4;r++) rnd.append(h('option',{value:String(r)},'Endrunde '+r));
-      const msg=h('p',{class:'msg',role:'alert'});
-      kids.push(h('p',{class:'legend',style:'margin:16px 0 6px'},'Spiel hinzufügen'),
+      rnd.value=String(F.kr);
+      const kmsg=h('p',{class:'msg',role:'alert'});
+      kids.push(h('p',{class:'legend',style:'margin:16px 0 6px'},'Endrunde: Spiel hinzufügen'),
         h('div',{class:'fld'},lab),
-        h('div',{class:'nrrow'},h('div',{},h('label',{class:'legend',for:'koA'},'Erste Mannschaft'),sa),h('div',{},h('label',{class:'legend',for:'koB'},'Zweite Mannschaft'),sb)),
-        h('div',{class:'nrrow'},h('div',{},h('label',{class:'legend',for:'koP'},'Platzierung'),plc),h('div',{},h('label',{class:'legend',for:'koR'},'Wann'),rnd)),
-        msg,
-        h('button',{class:'btn',type:'button',disabled:opts.length<2?true:null,onclick:()=>{
-          const parse=v=>{const p=v.split(':');return p[0]==='rank'?{t:'rank',g:p[1],r:Number(p[2])}:{t:p[0],m:p[1]};};
-          const A=parse(sa.value),B=parse(sb.value);
-          if(sa.value===sb.value){msg.textContent='Wähle zwei verschiedene Mannschaften.';return;}
-          if(tour.matches.length>=199){msg.textContent='Das sind zu viele Spiele.';return;}
-          updTour(tid,x=>{x.matches.push({id:uid(),k:'k',g:null,r:Number(rnd.value),a:A,b:B,label:str(lab.value,40)||'Spiel '+(x.matches.filter(q=>q.k==='k').length+1),
-            place:plc.value?Number(plc.value):null,ra:null,rb:null,pen:null,gid:null});});
-          draw2();toast('Spiel hinzugefügt.');
+        h('div',{class:'pe-s'},optSel(kOpts,F.ka,F.kb,{'aria-label':'Erste Mannschaft der Endrunde',id:'koA'},v=>{F.ka=v;draw();}),h('span',{class:'vs','aria-hidden':'true'},'gegen'),optSel(kOpts,F.kb,F.ka,{'aria-label':'Zweite Mannschaft der Endrunde',id:'koB'},v=>{F.kb=v;draw();})),
+        h('div',{class:'pe-s2'},plc,rnd),kmsg,
+        h('button',{class:'btn',type:'button',disabled:kOpts.length<2?true:null,onclick:()=>{
+          const o={label:F.kl,a:srcParse(F.ka),b:srcParse(F.kb),r:F.kr,place:F.kp?Number(F.kp):null};
+          const r=tourAddKoMatch(JSON.parse(JSON.stringify(find())),o);
+          if(!r.ok){kmsg.textContent=r.error;return;}
+          updTour(tid,x=>{tourAddKoMatch(x,o);});
+          F.kl='';F.kp='';draw();toast('Spiel hinzugefügt.');
         }},'Spiel hinzufügen'),
         h('button',{class:'btn ghost wide',type:'button',style:'margin-top:12px',onclick:close},'Fertig'));
       b.replaceChildren(...kids);
+      b.scrollTop=sc;
+      if(fk){const e=b.querySelector('[data-k="'+fk+'"]');if(e) e.focus({preventScroll:true});}
     };
     draw();
+    if(scroll) b.scrollTop=scroll;
+    if(focus==='ko'){const e=b.querySelector('#peKo');if(e) e.scrollIntoView({block:'start'});}
+    else if(focus){const e=b.querySelector('[data-mid="'+focus+'"]');if(e){e.scrollIntoView({block:'center'});e.classList.add('hl');setTimeout(()=>e.classList.remove('hl'),1600);}}
   });
 }
-const srcText=(tour,s)=>{
-  if(s.t==='team') return (tour.teams.find(x=>x.id===s.id)||{}).name||'?';
-  if(s.t==='rank') return s.r+'. '+((tour.groups.find(g=>g.id===s.g)||{}).name||'Gruppe');
-  const m=tour.matches.find(x=>x.id===s.m);
-  return (s.t==='win'?'Sieger ':'Verlierer ')+(m?(m.label||'Spiel'):'?');
-};
+const srcText=tourSrcText;
 
 /* ---------- Ansicht: Team ---------- */
 function openNewTeam(){
@@ -3206,7 +3741,7 @@ const todayStamp=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.get
 /* Datei ablegen: Teilen-Menü (iPhone: „In Dateien sichern“), sonst Download, sonst Text zum Kopieren */
 async function saveFile(name,text,mime,label){
   if(dlApi){   /* in der Claude-App: Speichern über die Plattform */
-    try{await dlApi.save({filename:name,data:text});toast('Datei „'+name+'“ gespeichert.');return;}
+    try{await dlApi.save({filename:name,data:new TextEncoder().encode(text)});toast('Datei „'+name+'“ gespeichert.');return;}
     catch(e){
       const c=e&&e.code;
       if(c==='declined') return;
@@ -3217,7 +3752,7 @@ async function saveFile(name,text,mime,label){
   try{
     const file=new File([text],name,{type:mime});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{await navigator.share({files:[file],title:name});return;}
+      try{await navigator.share({files:[file]});return;}
       catch(e){if(e&&e.name==='AbortError') return;}
     }
   }catch(e){}
