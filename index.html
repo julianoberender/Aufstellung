@@ -263,6 +263,15 @@ main{max-width:560px;margin:0 auto;padding:6px 16px 0}
 .chk li{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:10px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--soft);border-left:4px solid var(--line);font-size:14px}
 .chk li.l-err{border-left-color:var(--bad)}.chk li.l-warn{border-left-color:var(--bib)}
 .chk-s{font-weight:800;font-size:15px}.chk-s.t-bad{color:var(--bad)}.chk-s.t-ok{color:var(--grass)}
+.od-l{list-style:none;margin:0 0 6px;padding:0;display:flex;flex-direction:column;gap:6px}
+.od-h{display:flex;align-items:center;gap:8px;margin:14px 0 6px}.od-h b{flex:1;min-width:0;font:700 15px/1.25 var(--body)}.od-h small{font:500 13px/1.3 var(--body);color:var(--mute);font-weight:500}
+.od-r{display:flex;align-items:center;gap:8px;padding:6px 6px 6px 10px;border-radius:12px;border:1.5px solid var(--line);background:var(--card)}
+.od-r.own{border-left:5px solid var(--bib)}
+.od-r .when{flex:none;width:58px;font:700 15px/1.2 var(--body)}.od-r .when small{display:block;font:500 12px/1.2 var(--body);color:var(--mute)}
+.od-r .who{flex:1;min-width:0;font:600 15px/1.25 var(--body);overflow-wrap:anywhere}.od-r .who small{display:block;font:500 12.5px/1.25 var(--body);color:var(--mute)}
+.od-r .mv{flex:none;width:44px;height:44px;border:0;border-radius:12px;background:var(--soft);color:var(--ink);font-size:18px;cursor:pointer}
+.od-r .mv:disabled{opacity:.3;cursor:default}
+.od-h .btn{flex:none}
 .pe-l{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
 .pe{padding:10px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);display:flex;flex-direction:column;gap:8px}
 .pe.t-bad{border-color:var(--bad)}.pe.t-warn{border-color:var(--bib)}.pe.hl{box-shadow:0 0 0 3px var(--bib)}
@@ -289,6 +298,11 @@ main{max-width:560px;margin:0 auto;padding:6px 16px 0}
 .tog .tol small{display:inline}
 .tog .tos{font:800 22px/1 var(--display);letter-spacing:.02em;text-align:right;font-variant-numeric:tabular-nums}
 .tog .tos.off{color:var(--mute);font-weight:600}
+.tosq{display:flex;align-items:center;gap:10px;margin:0 0 12px;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card)}
+.tosq .tt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.tosq b{font:700 15px/1.25 var(--body)}.tosq small{font:500 13px/1.3 var(--body);color:var(--mute);overflow-wrap:anywhere}
+.tosq .btn{flex:none}
+.chip.lock{cursor:default;opacity:.85}
 .tonext{margin:10px 0;padding:12px 14px;border-radius:14px;background:var(--soft);border-left:5px solid var(--bib);display:flex;flex-direction:column;gap:3px}
 .tonext b{font:700 16px/1.25 var(--body)}.tonext small{font:500 13px/1.3 var(--body);color:var(--mute)}
 .tostb{border:1.5px solid var(--line);border-radius:14px;overflow:hidden;background:var(--card)}
@@ -345,6 +359,11 @@ button.bch{border:0;color:inherit;font-family:inherit;cursor:pointer;min-height:
 .pt .tm{min-width:82px;text-align:right;font-size:13.5px;color:var(--mute);font-variant-numeric:tabular-nums}
 .pick{list-style:none;margin:0;padding:0}
 .pick li{border-bottom:1.5px solid var(--line)}
+.numdisp{text-align:center;font:700 26px/1.2 var(--body);letter-spacing:.04em;-moz-appearance:textfield;appearance:textfield}
+.numdisp::-webkit-outer-spin-button,.numdisp::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.numpad .key{min-height:54px;border-radius:14px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 22px/1 var(--body);cursor:pointer;touch-action:manipulation}
+.numpad .key:active{background:var(--soft)}
 .pick button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;width:100%;min-height:56px;padding:8px 2px;border:0;background:none;text-align:left;cursor:pointer}
 .pick .a{font-weight:700;font-size:16.5px}.pick .b{font-size:13px;color:var(--mute)}.pick .c{grid-row:1/3;grid-column:2;align-self:center;font-weight:800;font-size:17px}
 .pick .on{background:var(--soft)}
@@ -1201,7 +1220,7 @@ function buildTournament(o){
   const tour={id:uid(),name:str(o.name,40)||'Turnier',date:normDate(o.date),start:normTime(o.start),dur:clamp(parseInt(o.dur,10)||10,1,120),
     pause:clamp(isNaN(parseInt(o.pause,10))?5:parseInt(o.pause,10),0,60),fields:clamp(parseInt(o.fields,10)||2,1,8),
     field:[4,5,6,7].includes(parseInt(o.field,10))?parseInt(o.field,10):null,periods:clamp(parseInt(o.periods,10)||1,1,4),
-    tie:o.tie==='direct'?'direct':'diff',semis:o.semis!==false,own:null,groups:[],teams:[],order:{},matches:[]};
+    tie:o.tie==='direct'?'direct':'diff',semis:o.semis!==false,own:null,squad:Array.isArray(o.squad)?o.squad:null,groups:[],teams:[],order:{},matches:[]};
   (o.groups||[]).slice(0,4).forEach((g,gi)=>{
     const id=TG_IDS[gi];
     tour.groups.push({id,name:str(g.name,20)||'Gruppe '+id});
@@ -1265,6 +1284,7 @@ function normalizeTournament(o){
     dur:clamp(parseInt(o.dur,10)||10,1,120),pause:clamp(isNaN(parseInt(o.pause,10))?5:parseInt(o.pause,10),0,60),fields:clamp(parseInt(o.fields,10)||2,1,8),
     tie:o.tie==='direct'?'direct':'diff',semis:o.semis!==false,own:typeof o.own==='string'&&T2.has(o.own)?o.own:null,
     field:[4,5,6,7].includes(parseInt(o.field,10))?parseInt(o.field,10):null,periods:clamp(parseInt(o.periods,10)||1,1,4),
+    squad:Array.isArray(o.squad)?o.squad.filter(x=>typeof x==='string'&&x).map(x=>str(x,40)).filter((x,i,a)=>a.indexOf(x)===i).slice(0,40):null,
     groups:G,teams:Tm,order,matches:orderMatches(matches)};
 }
 function normalizeTournaments(a){
@@ -1654,6 +1674,27 @@ function tourSetPlace(tour,mid,p){
   m.place=Number.isInteger(p)&&p>=1&&p<=64?p:null;
   return {ok:true};
 }
+/* Reihenfolge: ein Spiel innerhalb seiner Runde um einen Platz vor (dir<0) oder zurück (dir>0). Die Uhrzeiten ergeben sich daraus. */
+function tourMoveInRound(tour,mid,dir){
+  const m=tour.matches.find(x=>x.id===mid);
+  if(!m) return {ok:false,error:'Das Spiel gibt es nicht mehr.'};
+  const same=tour.matches.filter(x=>x.k===m.k&&x.r===m.r),i=same.indexOf(m),j=i+(dir<0?-1:1);
+  if(j<0||j>=same.length) return {ok:false,error:dir<0?'Das Spiel ist schon das erste seiner Runde.':'Das Spiel ist schon das letzte seiner Runde.'};
+  const o=same[j],ia=tour.matches.indexOf(m),ib=tour.matches.indexOf(o);
+  tour.matches[ia]=o;tour.matches[ib]=m;
+  return {ok:true};
+}
+/* Reihenfolge: eine ganze Runde mit der davor (dir<0) oder danach (dir>0) tauschen; Gruppenrunden und Endrunden bleiben getrennt */
+function tourMoveRound(tour,k,r,dir){
+  const rs=[...new Set(tour.matches.filter(x=>x.k===k).map(x=>x.r))].sort((a,b)=>a-b),i=rs.indexOf(r),j=i+(dir<0?-1:1);
+  if(i<0) return {ok:false,error:'Die Runde gibt es nicht mehr.'};
+  if(j<0||j>=rs.length) return {ok:false,error:dir<0?'Das ist schon die erste Runde.':'Das ist schon die letzte Runde.'};
+  const r2=rs[j],late=()=>tourCheck(tour).items.filter(x=>x.code==='late').length,before=k==='k'?late():0;
+  const swap=()=>tour.matches.forEach(x=>{if(x.k===k){if(x.r===r) x.r=r2;else if(x.r===r2) x.r=r;}});
+  swap();
+  if(k==='k'&&late()>before){swap();return {ok:false,error:'Ein Spiel der Endrunde braucht das Ergebnis eines Spiels aus der anderen Runde. So geht die Reihenfolge nicht.'};}
+  return {ok:true};
+}
 /* ---------- Turnierspiele in der App ---------- */
 function tourGameSettings(tour){
   const periods=clamp(parseInt(tour.periods,10)||1,1,4),o={periods,minutes:clamp(Math.round(tour.dur/periods),1,45)};
@@ -1664,6 +1705,37 @@ function tourGameName(tour,st,m){
   const i=st.info[m.id],opp=i.a.id===tour.own?i.b:i.a;
   return str((m.k==='g'?'Gr. '+m.g+' R'+m.r:(m.label||'Spiel'))+' gegen '+tourSideText(opp),40);
 }
+/* ---------- Mannschaft des Turniertags ---------- */
+/* Wer beim Turnier nicht dabei ist (Spieler-ids); null = Mannschaft noch nicht festgelegt */
+function tourAbsentOf(t,tour){
+  if(!Array.isArray(tour.squad)) return null;
+  return t.players.filter(p=>!tour.squad.includes(p.id)).map(p=>p.id);
+}
+/* Die Mannschaft des Turniers in alle eigenen Spiele übernehmen, die noch nicht begonnen haben.
+   Läuft oder ist ein Spiel gespielt, bleibt es unverändert. Ein vorbereitetes Spiel (vor dem Anpfiff) wird zurückgesetzt. Rückgabe: Zahl geänderter Spiele */
+function tourApplySquad(t,tour){
+  const abs=tourAbsentOf(t,tour);
+  if(!abs) return 0;
+  let n=0;
+  tour.matches.forEach(m=>{
+    if(!m.gid) return;
+    const act=!!t.cur&&t.cur.id===m.gid,g=act?null:(t.games||[]).find(x=>x.id===m.gid);
+    if(!act&&!g) return;
+    const mt=act?t.match:g.match,L=act?t.live:g.live;
+    if(L&&L.status!=='ready') return;
+    if(mt.absent.length===abs.length&&abs.every(id=>mt.absent.includes(id))) return;
+    mt.absent=abs.slice();
+    mt.lineups=mt.lineups.map(Lx=>{const o={};Object.keys(Lx).forEach(k=>{o[k]=Lx[k]&&abs.includes(Lx[k])?null:Lx[k];});return o;});
+    if(L){if(act) t.live=null;else g.live=null;}
+    n++;
+  });
+  return n;
+}
+/* Mannschaft festlegen oder ändern (ids der Spieler, die dabei sind) */
+function tourSetSquad(t,tour,ids){
+  tour.squad=t.players.filter(p=>ids.includes(p.id)).map(p=>p.id);
+  return tourApplySquad(t,tour);
+}
 /* Spiel der App für ein eigenes Turnierspiel anlegen und verknüpfen; ein schon eingetragenes Ergebnis wandert hinein */
 function tourCreateGame(t,tour,mid,st){
   const m=tour.matches.find(x=>x.id===mid);
@@ -1673,7 +1745,8 @@ function tourCreateGame(t,tour,mid,st){
   if(!i||!i.own||!i.final) return null;
   const sc=tourSchedule(tour),ownIsA=i.a.id===tour.own;
   const gid=addGame(t,{name:tourGameName(tour,st,m),date:tour.date,time:(sc.slots[mid]||{}).time||'',copy:true,set:tourGameSettings(tour)});
-  const g=t.games.find(q=>q.id===gid);
+  const g=t.games.find(q=>q.id===gid),abs=tourAbsentOf(t,tour);
+  if(g&&abs) g.match.absent=abs;
   if(g&&m.ra!==null&&m.rb!==null){g.us=ownIsA?m.ra:m.rb;g.them=ownIsA?m.rb:m.ra;m.ra=null;m.rb=null;}
   m.gid=gid;
   return gid;
@@ -1817,6 +1890,8 @@ function normalizeTeam(o){
     });
     t.players.push({id,name,ratings,num:String(p.num==null?'':p.num).replace(/\D/g,'').slice(0,2)});
   });
+  /* Mannschaft eines Turniers: nur Spieler, die es gibt; leer heißt noch nicht festgelegt */
+  t.tournaments.forEach(x=>{if(x.squad){x.squad=x.squad.filter(id=>pids.has(id));if(!x.squad.length) x.squad=null;}});
   const fids=new Set();
   (Array.isArray(o.formations)?o.formations:[]).slice(0,30).forEach(f=>{
     if(!f||typeof f!=='object') return;
@@ -2244,6 +2319,7 @@ function openPlayer(pid){
           if(!ok) return;
           commit(t=>{
             t.players=t.players.filter(x=>x.id!==pid);t.match.absent=t.match.absent.filter(x=>x!==pid);
+            (t.tournaments||[]).forEach(x=>{if(x.squad){x.squad=x.squad.filter(i=>i!==pid);if(!x.squad.length) x.squad=null;}});
             if(hasAssigned(t)) t.match.lineups=cleanLineups(t.match.lineups,ctxOf(t).slots,ctxOf(t).present,t.match.periods);
             [t.cur].concat(t.games).forEach(g=>(g.goals||[]).forEach(e=>{if(e.p===pid) e.p=null;}));
             t.games.forEach(g=>{
@@ -2430,7 +2506,15 @@ function viewSpieltag(t){
   const body=h('div',{class:'sbody'});
   body.append(h('div',{class:'fld'},h('span',{class:'fl'},'Spielform ',h('span',{},'Feldspieler + Torwart')),
     h('div',{class:'chips'},[4,5,6,7].map(f=>h('button',{class:'chip',type:'button','aria-pressed':String(m.field===f),onclick:()=>setMatch({field:f})},f+'+1')))));
-  body.append(h('div',{class:'fld'},h('span',{class:'fl'},'Wer ist dabei? ',h('span',{},c.present.length+' von '+t.players.length)),
+  const tlink=tourOfGame(t,t.cur.id),tsq=tlink&&Array.isArray(tlink.tour.squad)?tlink.tour:null;
+  if(tsq) body.append(h('div',{class:'fld'},h('span',{class:'fl'},'Wer ist dabei? ',h('span',{},c.present.length+' von '+t.players.length+' · Turnier „'+tsq.name+'“')),
+    h('div',{class:'chips'},t.players.map(p=>{
+      const here=!m.absent.includes(p.id);
+      return h('button',{class:'chip lock'+(here?'':' off'),type:'button',disabled:true,'aria-pressed':String(here)},pname(p));
+    })),
+    h('p',{class:'mute small',style:'margin:6px 0 8px'},'Die Mannschaft gilt für das ganze Turnier. Änderungen gehen nur über „Bearbeiten“ und gelten für alle folgenden Spiele.'),
+    h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTourSquad(tsq.id)},'Mannschaft bearbeiten')));
+  else body.append(h('div',{class:'fld'},h('span',{class:'fl'},'Wer ist dabei? ',h('span',{},c.present.length+' von '+t.players.length)),
     h('div',{class:'chips'},t.players.map(p=>{
       const here=!m.absent.includes(p.id);
       return h('button',{class:'chip'+(here?'':' off'),type:'button','aria-pressed':String(here),onclick:()=>{
@@ -2951,7 +3035,8 @@ function openOpponentSheet(gid,s,mode,after){
   if(!g0) return;
   const own=mode==='ownus';
   openSheet(own?'Eigentor des Gegners':'Tor für den Gegner',(b,close)=>{
-    const inp=h('input',{class:'inp',id:'oppNum',type:'number',inputmode:'numeric',min:'0',max:'99',step:'1',placeholder:'z. B. 7',autocomplete:'off'});
+    /* inputmode none: keine iPhone-Tastatur, die beim Tippen auf den Button wegklappt und das Fenster verschiebt; die Nummer kommt vom Nummernblock */
+    const inp=h('input',{class:'inp numdisp',id:'oppNum',type:'number',inputmode:'none',min:'0',max:'99',step:'1',placeholder:'z. B. 7',autocomplete:'off','aria-label':'Trikotnummer'});
     const msg=h('p',{class:'msg',role:'alert'});
     const save=()=>{
       const v=inp.value.trim(),n=v===''?null:normScore(v);
@@ -2962,12 +3047,16 @@ function openOpponentSheet(gid,s,mode,after){
       toast((own?'Eigentor des Gegners':'Gegentor')+(mx?' in der '+goalLabel(mx)+'. Minute':'')+(n!==null?' · Nr. '+n:''));
       if(after) after();
     };
-    b.append(h('form',{novalidate:'',style:'display:flex;flex-direction:column;gap:12px',onsubmit:e=>{e.preventDefault();save();}},
+    const key=(label,aria,fn)=>h('button',{class:'key',type:'button','aria-label':aria||label,onclick:()=>{msg.textContent='';fn();}},label);
+    const digit=d=>key(d,'',()=>{const v=inp.value==='0'?'':inp.value;if(v.length<2) inp.value=v+d;});
+    const pad=h('div',{class:'numpad',role:'group','aria-label':'Nummernblock'},
+      ['1','2','3','4','5','6','7','8','9'].map(digit),
+      key('⌫','Letzte Ziffer löschen',()=>{inp.value=inp.value.slice(0,-1);}),digit('0'),key('Leer','Nummer löschen',()=>{inp.value='';}));
+    b.append(h('div',{style:'display:flex;flex-direction:column;gap:12px'},
       h('label',{for:'oppNum',class:'legend'},own?'Nummer des Gegners, der ins eigene Tor getroffen hat (freiwillig)':'Trikotnummer des Torschützen (freiwillig)'),
-      inp,msg,
-      h('button',{class:'btn wide',type:'submit'},own?'Eigentor eintragen':'Gegentor eintragen')));
+      inp,pad,msg,
+      h('button',{class:'btn wide',type:'button',onclick:save},own?'Eigentor eintragen':'Gegentor eintragen')));
     if(!own) b.append(h('button',{class:'btn ghost wide',type:'button',style:'margin-top:4px',onclick:()=>openScorerPicker(gid,s,after,true)},'Eigentor von uns …'));
-    setTimeout(()=>inp.focus(),80);
   });
 }
 function liveGoal(kind){
@@ -3214,9 +3303,11 @@ function viewTurnier(t){
     h('p',{class:'mute small',style:'margin:2px 0 10px'},st.done+' von '+st.total+' Spielen gespielt'));
   root.append(h('div',{class:'row wrap',style:'margin-bottom:12px'},
     h('button',{class:'btn ghost sm',type:'button',onclick:()=>openPlanEditor(tour.id)},'Spielplan bearbeiten'),
+    h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTourOrder(tour.id)},'Reihenfolge ändern'),
     h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTourSetup(tour.id)},'Einstellungen'),
     h('button',{class:'btn ghost sm',type:'button',onclick:()=>shareTour(tour,st)},navigator.share?'Teilen':'Plan kopieren'),
     h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTourSetup(null)},'Neues Turnier')));
+  root.append(squadCard(t,tour));
   root.append(chkBanner(tour));
   const subs=[['plan','Spielplan'],['table','Tabellen'],['ko','Endrunde']];
   root.append(h('div',{class:'chips tosub',role:'tablist'},subs.map(o=>h('button',{class:'chip',type:'button',role:'tab','aria-selected':String(ui.tour.sub===o[0]),'aria-pressed':String(ui.tour.sub===o[0]),onclick:()=>{ui.tour.sub=o[0];render();}},o[1]))));
@@ -3281,6 +3372,103 @@ function viewTurnier(t){
   return root;
 }
 
+/* ---------- Reihenfolge der Spiele ---------- */
+function openTourOrder(tid){
+  if(!(T().tournaments||[]).some(x=>x.id===tid)) return;
+  openSheet('Reihenfolge der Spiele',(b,close)=>{
+    const find=()=>(T().tournaments||[]).find(x=>x.id===tid);
+    const draw=focus=>{
+      const t=T(),tour=find();
+      if(!tour){close();return;}
+      const sc0=b.scrollTop,st=tourState(tour,tourGameOf(t)),sc=tourSchedule(tour),kids=[];
+      kids.push(h('p',{class:'mute small'},'Mit den Pfeilen verschiebst du ein Spiel innerhalb seiner Runde oder tauschst ganze Runden. Die Uhrzeiten rechnet die App neu. Soll ein Spiel in eine andere Runde, ändere die Runde unter „Spielplan bearbeiten“.'));
+      const kinds=['g','k'];
+      kinds.forEach(k=>{
+        const rds=sc.rounds.filter(rd=>rd.k===k);
+        rds.forEach((rd,ri)=>{
+          kids.push(h('div',{class:'od-h'},h('b',{},rd.label,rd.time?h('small',{},' · ab '+rd.time+' Uhr'):null),
+            h('button',{class:'btn ghost sm',type:'button',disabled:ri===0?true:null,'aria-label':rd.label+' nach vorn tauschen','data-rd':rd.k+rd.r+':u',onclick:()=>move('round',null,rd,-1)},'↑ Runde'),
+            h('button',{class:'btn ghost sm',type:'button',disabled:ri===rds.length-1?true:null,'aria-label':rd.label+' nach hinten tauschen','data-rd':rd.k+rd.r+':d',onclick:()=>move('round',null,rd,1)},'↓ Runde')));
+          kids.push(h('ul',{class:'od-l'},rd.ids.map((id,i)=>{
+            const m=tour.matches.find(x=>x.id===id),inf=st.info[id],sl=sc.slots[id],own=inf.own;
+            const nm=(m.k==='k'?m.label+': ':'')+tourSideText(inf.a)+' – '+tourSideText(inf.b);
+            return h('li',{class:'od-r'+(own?' own':''),'data-mid':id},
+              h('span',{class:'when'},sl.time||'Feld '+sl.field,sl.time?h('small',{},'Feld '+sl.field):null),
+              h('span',{class:'who'},nm,inf.res?h('small',{},'Ergebnis '+inf.res.a+' : '+inf.res.b):null),
+              h('button',{class:'mv',type:'button',disabled:i===0?true:null,'aria-label':nm+' nach vorn','data-d':'u',onclick:()=>move('game',id,rd,-1)},'↑'),
+              h('button',{class:'mv',type:'button',disabled:i===rd.ids.length-1?true:null,'aria-label':nm+' nach hinten','data-d':'d',onclick:()=>move('game',id,rd,1)},'↓'));
+          })));
+        });
+      });
+      kids.push(h('div',{class:'row wrap',style:'margin-top:16px'},h('button',{class:'btn',type:'button',onclick:close},'Fertig')));
+      b.replaceChildren(...kids);
+      b.scrollTop=sc0;
+      if(focus){
+        const e=focus.mid?b.querySelector('[data-mid="'+focus.mid+'"] [data-d="'+focus.d+'"]'):b.querySelector('[data-rd="'+focus.rd+'"]');
+        const e2=e&&!e.disabled?e:focus.mid?b.querySelector('[data-mid="'+focus.mid+'"] .mv:not(:disabled)'):null;
+        if(e2){e2.focus({preventScroll:true});e2.scrollIntoView({block:'nearest'});}
+      }
+    };
+    const move=(what,mid,rd,dir)=>{
+      let r=null;
+      updTour(tid,x=>{r=what==='game'?tourMoveInRound(x,mid,dir):tourMoveRound(x,rd.k,rd.r,dir);});
+      if(!r||!r.ok){toast((r&&r.error)||'Das geht nicht.');draw();return;}
+      draw(what==='game'?{mid,d:dir<0?'u':'d'}:{rd:rd.k+(dir<0?rd.r-1:rd.r+1)+':'+(dir<0?'u':'d')});
+    };
+    draw();
+  });
+}
+/* ---------- Mannschaft des Turniertags ---------- */
+function squadCard(t,tour){
+  const names=Array.isArray(tour.squad)?t.players.filter(p=>tour.squad.includes(p.id)).map(pname):[];
+  const set=Array.isArray(tour.squad);
+  return h('div',{class:'tosq'},
+    h('div',{class:'tt'},h('span',{class:'legend'},'Mannschaft'),
+      h('b',{},set?names.length+' von '+t.players.length+' Spielern dabei':'Noch nicht festgelegt'),
+      h('small',{},set?names.join(', '):t.players.length?'Wähle einmal, wer beim Turnier dabei ist. Das gilt dann für alle eure Spiele.':'Lege zuerst im Kader Spieler an.')),
+    t.players.length?h('button',{class:'btn sm'+(set?' ghost':''),type:'button',onclick:()=>openTourSquad(tour.id)},set?'Bearbeiten':'Festlegen'):null);
+}
+/* Wer beim Turnier dabei ist: einmal festlegen, danach nur hier ändern. after: läuft nach dem Speichern */
+function openTourSquad(tid,after){
+  const t0=T(),tour0=(t0.tournaments||[]).find(x=>x.id===tid);
+  if(!tour0) return;
+  if(!t0.players.length){toast('Lege zuerst im Kader Spieler an.');return;}
+  const first=!Array.isArray(tour0.squad),sel=new Set(first?t0.players.map(p=>p.id):tour0.squad.filter(id=>t0.players.some(p=>p.id===id)));
+  openSheet(first?'Mannschaft festlegen':'Mannschaft bearbeiten',(b,close)=>{
+    const draw=()=>{
+      const msg=h('p',{class:'msg',role:'alert'});
+      const lock=gameLocked(t0)&&tourOfGame(t0,t0.cur.id)&&tourOfGame(t0,t0.cur.id).tour.id===tid;
+      b.replaceChildren(
+        h('p',{class:'mute small'},first?'Wer ist beim Turnier dabei? Diese Mannschaft gilt für alle eure Spiele im Turnier. Ändern kannst du sie danach nur hier.':'Eine Änderung gilt für alle eure Spiele im Turnier, die noch nicht begonnen haben. Gespielte Spiele bleiben, wie sie waren.'+(lock?' Das laufende Spiel behält seine Spieler.':'')),
+        h('div',{class:'fld'},h('span',{class:'fl'},'Wer ist dabei? ',h('span',{},sel.size+' von '+t0.players.length)),
+          h('div',{class:'chips'},t0.players.map(p=>{
+            const here=sel.has(p.id);
+            return h('button',{class:'chip'+(here?'':' off'),type:'button','aria-pressed':String(here),onclick:()=>{if(here) sel.delete(p.id);else sel.add(p.id);draw();}},pname(p));
+          }))),
+        h('div',{class:'row wrap',style:'margin-bottom:8px'},
+          h('button',{class:'btn ghost sm',type:'button',onclick:()=>{t0.players.forEach(p=>sel.add(p.id));draw();}},'Alle'),
+          h('button',{class:'btn ghost sm',type:'button',onclick:()=>{sel.clear();draw();}},'Keiner')),
+        msg,
+        h('div',{class:'row wrap',style:'margin-top:12px'},
+          h('button',{class:'btn',type:'button',onclick:()=>{
+            if(!sel.size){msg.textContent='Wähle mindestens einen Spieler.';return;}
+            let n=0;
+            commit(t=>{
+              const x=t.tournaments.find(q=>q.id===tid);
+              if(!x) return;
+              n=tourSetSquad(t,x,[...sel]);
+              const ln=tourOfGame(t,t.cur.id);
+              if(n&&ln&&ln.tour.id===tid&&hasAssigned(t)) ui.stale=true;
+            });
+            close();
+            toast(first?'Mannschaft festgelegt: '+sel.size+' Spieler.':'Mannschaft gespeichert: '+sel.size+' Spieler'+(n?'. '+(n===1?'Ein Spiel wurde angepasst.':n+' Spiele wurden angepasst.'):'.'));
+            if(after) after();
+          }},first?'Festlegen':'Speichern'),
+          h('button',{class:'btn ghost',type:'button',onclick:close},'Abbrechen')));
+    };
+    draw();
+  });
+}
 /* ---------- Turnier anlegen und einstellen ---------- */
 function openTourSetup(tid){
   const t0=T(),edit=tid?(t0.tournaments||[]).find(x=>x.id===tid):null;
@@ -3293,6 +3481,7 @@ function openTourSetup(tid){
     :{name:'',date:'',start:'',dur:10,pause:5,fields:2,field:null,periods:1,tie:'diff',semis:true,
       groups:['Gruppe A','Gruppe B'].map(n=>({name:n,teams:mkTeams(n,5)})),own:'0:0'};
   if(!edit) D.groups[0].teams[0].name=t0.name;
+  D.squad=new Set(t0.players.map(p=>p.id));
   const ownKey=(gi,i)=>gi+':'+i;
   openSheet(edit?'Turnier einstellen':'Turnier anlegen',(b,close)=>{
     const draw=()=>{
@@ -3324,6 +3513,12 @@ function openTourSetup(tid){
             const k=D.own.split(':');if(+k[0]>=n) D.own='0:0';
           })));
       }
+      if(!edit&&t0.players.length) kids.push(h('div',{class:'fld',style:'margin-top:14px'},h('span',{class:'fl'},'Wer ist dabei? ',h('span',{},D.squad.size+' von '+t0.players.length)),
+        h('div',{class:'chips'},t0.players.map(p=>{
+          const here=D.squad.has(p.id);
+          return h('button',{class:'chip'+(here?'':' off'),type:'button','aria-pressed':String(here),onclick:()=>{if(here) D.squad.delete(p.id);else D.squad.add(p.id);draw();}},pname(p));
+        })),
+        h('p',{class:'mute small',style:'margin:6px 0 0'},'Diese Mannschaft gilt für alle eure Spiele im Turnier. Später änderst du sie im Turnier unter „Mannschaft“.')));
       kids.push(h('p',{class:'legend',style:'margin:14px 0 4px'},'Mannschaften und Gruppen'));
       D.groups.forEach((g,gi)=>{
         const head=h('div',{class:'togh'},h('input',{class:'inp',type:'text',maxlength:20,value:g.name,'aria-label':'Name der Gruppe '+(gi+1),oninput:e=>{g.name=e.target.value;}}));
@@ -3350,12 +3545,14 @@ function openTourSetup(tid){
           close();toast('Turnier gespeichert.');
         }else{
           const k=D.own.split(':').map(Number);
+          if(t0.players.length&&!D.squad.size){msg.textContent='Wähle mindestens einen Spieler für die Mannschaft.';return;}
           const tour=buildTournament({name:D.name,date:D.date,start:D.start,dur,pause,fields,field:D.field,periods:D.periods,tie:D.tie,semis:D.semis,
+            squad:t0.players.length?t0.players.filter(p=>D.squad.has(p.id)).map(p=>p.id):null,
             groups:D.groups.map((g,gi)=>({name:g.name,teams:g.teams.map((x,i)=>({name:x.name,own:gi===k[0]&&i===k[1]}))}))});
           if(!tour){msg.textContent='Jede Gruppe braucht mindestens zwei Teams.';return;}
           let made=0,skipped=0;
-          commit(tt=>{tt.tournaments=(tt.tournaments||[]).concat([tour]);const r=tourEnsureGames(tt,tt.tournaments[tt.tournaments.length-1]);made=r.made.length;skipped=r.skipped;});
           ui.tour.id=tour.id;ui.tour.sub='plan';ui.tour.only=false;
+          commit(tt=>{tt.tournaments=(tt.tournaments||[]).concat([tour]);const r=tourEnsureGames(tt,tt.tournaments[tt.tournaments.length-1]);made=r.made.length;skipped=r.skipped;});
           close();toast('Turnier angelegt: '+tour.matches.filter(m=>m.k==='g').length+' Gruppenspiele'+(tour.matches.some(m=>m.k==='k')?' und '+tour.matches.filter(m=>m.k==='k').length+' Spiele in der Endrunde':'')+(made?'. '+(made===1?'Euer Spiel':'Eure '+made+' Spiele')+' liegen in der App bereit.':'.')+(skipped?' Die App speichert höchstens 40 Spiele.':''));
         }
       };
@@ -3375,6 +3572,7 @@ function openTourSetup(tid){
 function openTourGame(tid,mid,tab){
   const t0=T(),tour0=(t0.tournaments||[]).find(x=>x.id===tid),m0=tour0&&tour0.matches.find(x=>x.id===mid);
   if(!m0) return false;
+  if(!Array.isArray(tour0.squad)&&t0.players.length){openTourSquad(tid,()=>openTourGame(tid,mid,tab));return false;}
   const have=m0.gid&&gameById(t0,m0.gid)?m0.gid:null;
   if(have&&have!==t0.cur.id&&gameLocked(t0)){toast('Beende zuerst das laufende Spiel.');return false;}
   if(!have&&gameLocked(t0)){toast('Beende zuerst das laufende Spiel.');return false;}
