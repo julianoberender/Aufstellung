@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Aufstellung Kinderfußball</title>
 <meta name="claude:search" content="Kostenlose Aufstellungs-App für Kinder- und Jugendfußball von 4+1 bis 7+1. Man gibt Spielernamen ein, bewertet jeden Spieler pro Position, legt Positionen und Formationen selbst fest und bekommt einen Vorschlag für alle Spielabschnitte nach Können und fairer Spielzeit. Grüner Spielfeld-Look wie eine Taktiktafel; Trainer-App, Lineup-Planer, Wechselplaner.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +43,7 @@ button{font:inherit;color:inherit;-webkit-tap-highlight-color:transparent}
       <div class="tline">
         <button class="teamBtn" id="teamName" type="button" aria-label="Mannschaft wechseln oder bearbeiten"></button>
         <span class="sync" id="sync" role="status"></span>
+        <button class="sync tkb off" id="tkBtn" type="button" aria-label="Live-Ticker für Eltern">Ticker aus</button>
       </div>
     </div>
   </div>
@@ -74,6 +76,7 @@ main{max-width:560px;margin:0 auto;padding:6px 16px 0}
 .empty b{display:block;color:var(--ink);font:700 20px/1.2 var(--display);letter-spacing:.04em;text-transform:uppercase;margin-bottom:4px}
 </style>
 <main id="view" role="tabpanel"></main>
+<main id="tk" hidden></main>
 
 <style>
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--card);border-top:1.5px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
@@ -107,6 +110,63 @@ main{max-width:560px;margin:0 auto;padding:6px 16px 0}
 .msg{color:var(--bad);font-weight:600}.msg:empty{display:none}
 #toast{position:fixed;z-index:60;left:50%;bottom:84px;transform:translate(-50%,10px);max-width:min(92%,420px);padding:11px 16px;border-radius:12px;background:var(--ink);color:var(--bg);font:600 14px/1.35 var(--body);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+<style>
+/* Live-Ticker: Knopf im Kopf, Fenster des Trainers, Ansicht für Eltern */
+.tkb{border:0;cursor:pointer;font-family:var(--body)}
+.tkb.ok::before{background:var(--grass)}.tkb.wait::before{background:var(--bib)}.tkb.err::before{background:var(--bad)}.tkb.off::before{background:var(--mute)}
+.tk-st{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border-radius:14px;background:var(--soft);border-left:5px solid var(--mute)}
+.tk-st.ok{border-left-color:var(--grass)}.tk-st.wait{border-left-color:var(--bib)}.tk-st.err{border-left-color:var(--bad)}
+.tk-st b{font:700 16px/1.25 var(--body)}.tk-st span{font:500 14px/1.35 var(--body);color:var(--mute);overflow-wrap:anywhere}
+.tk-link{font:500 14px/1.3 ui-monospace,Menlo,monospace}
+.tk-res{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.tk-res li{padding:8px 12px;border-radius:10px;background:var(--soft);font:500 14px/1.35 var(--body);overflow-wrap:anywhere}
+.tk-res li.bad{border-left:4px solid var(--bad)}.tk-res li.good{border-left:4px solid var(--grass)}
+.tk-help{border:1.5px solid var(--line);border-radius:14px;padding:4px 14px}
+.tk-help summary{min-height:44px;display:flex;align-items:center;font-weight:700;cursor:pointer}
+.tk-help ol{margin:4px 0 8px;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:15px}
+.tk-rules{width:100%;min-height:150px;padding:10px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 13px/1.4 ui-monospace,Menlo,monospace}
+body.viewer header.top,body.viewer nav.tabs,body.viewer #view{display:none!important}
+body.viewer{padding-bottom:28px}
+#tk{max-width:560px;margin:0 auto;padding:16px 16px 0}
+.tkv-top{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}
+.tkv-brand{font:800 34px/.95 var(--display);letter-spacing:.03em;text-transform:uppercase}
+.tkv-team{font:600 16px/1.2 var(--body);color:var(--grass)}
+.tkv-warn{margin:0 0 12px;padding:10px 12px;border-radius:12px;background:var(--soft);border-left:5px solid var(--bib);font-size:14px}
+.tkv-card{padding:14px 16px;border-radius:18px;background:var(--card);border:1.5px solid var(--line);margin-bottom:14px}
+.tkv-card h2{margin:0 0 8px;font:800 20px/1 var(--display);letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.tkv-chip{display:inline-flex;align-items:center;gap:7px;font:700 13px/1 var(--body);padding:7px 11px;border-radius:999px;background:var(--soft)}
+.tkv-chip::before{content:"";width:9px;height:9px;border-radius:50%;background:var(--mute)}
+.tkv-chip.run::before{background:var(--bad);animation:tkpulse 1.4s infinite}.tkv-chip.pause::before{background:var(--bib)}.tkv-chip.done::before{background:var(--grass)}
+@keyframes tkpulse{50%{opacity:.25}}
+.tkv-title{margin:8px 0 0;font:600 14px/1.3 var(--body);color:var(--mute)}
+.tkv-board{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;align-items:center;margin:10px 0 4px}
+.tkv-board .tkv-n{font:700 20px/1.2 var(--body);overflow-wrap:anywhere}
+.tkv-board .tkv-s{font:800 54px/1 var(--display);text-align:right;min-width:1.2em}
+.tkv-clock{font:800 40px/1 var(--display);letter-spacing:.04em;margin-top:6px}
+.tkv-sub{font:500 14px/1.35 var(--body);color:var(--mute);margin-top:2px}
+.tkv-ev{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.tkv-ev li{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1.5px solid var(--line);font-size:16px}
+.tkv-ev li:first-child{border-top:0}
+.tkv-ev .tkv-em{font:700 15px/1.2 var(--body);color:var(--mute)}
+.tkv-ev .tkv-ex{overflow-wrap:anywhere}.tkv-ev .tkv-ex b{font-weight:700}
+.tkv-ev .tkv-es{font:800 20px/1 var(--display);letter-spacing:.04em}
+.tkv-ev li.us .tkv-ex b{color:var(--grass)}
+.tkv-tab{width:100%;border-collapse:collapse;font-size:15px}
+.tkv-tab th{font:600 12px/1 var(--body);color:var(--mute);text-align:right;padding:4px 4px 6px}
+.tkv-tab th:nth-child(2),.tkv-tab td:nth-child(2){text-align:left}
+.tkv-tab td{padding:8px 4px;border-top:1.5px solid var(--line);text-align:right;font-variant-numeric:tabular-nums}
+.tkv-tab td:nth-child(2){overflow-wrap:anywhere}
+.tkv-tab tr.own td{font-weight:700;background:var(--soft)}
+.tkv-g{margin:0 0 6px;font:700 16px/1.2 var(--body)}
+.tkv-r{margin:12px 0 4px;font:700 14px/1.2 var(--body);color:var(--mute)}
+.tkv-m{display:grid;grid-template-columns:48px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 8px;border-top:1.5px solid var(--line);font-size:15px}
+.tkv-m:first-of-type{border-top:0}
+.tkv-m.own{background:var(--soft);border-radius:10px;font-weight:600}
+.tkv-m .tkv-mt{font:700 14px/1.2 var(--body)}.tkv-m .tkv-mt small{display:block;font:500 11.5px/1.2 var(--body);color:var(--mute)}
+.tkv-m .tkv-mr{font:800 19px/1 var(--display);letter-spacing:.04em;white-space:nowrap}
+.tkv-live{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:999px;background:var(--bad);color:var(--on-bad);font:700 11px/1.3 var(--body);letter-spacing:.04em}
+.tkv-foot{margin:6px 0 0;font-size:13px;color:var(--mute);text-align:center}
 </style>
 <div id="sheetRoot"></div>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -1934,14 +1994,134 @@ function demoTeam(){
   t.match.lineups=suggest(t.players,slots,posMapOf(t),t.match.periods,t.match.mode);
   return t;
 }
+
+/* ---------- Live-Ticker für Eltern ----------
+   Der Trainer schickt einen kleinen Spielstand an eine Online-Datenbank (Firebase Realtime Database), Eltern öffnen einen Link und sehen ihn.
+   tickerSnapshot baut genau das, was Eltern sehen dürfen (Namen nach Einstellung). tickerShow rechnet daraus die Anzeige für einen Zeitpunkt. */
+const TICKER_HOST_RE=/^[a-z0-9][a-z0-9-]{0,60}(\.[a-z0-9-]{1,40}){0,3}\.(firebasedatabase\.app|firebaseio\.com)$/;
+/* aus "https://name.europe-west1.firebasedatabase.app/" den Host, sonst null */
+function tickerHost(v){
+  const m=String(v||'').trim().toLowerCase().match(/^(?:https:\/\/)?([^\/?#\s]+)\/?$/);
+  return m&&TICKER_HOST_RE.test(m[1])?m[1]:null;
+}
+const tickerIdOk=id=>/^[a-z0-9]{12,40}$/.test(String(id||''));
+const tickerLink=(base,host,id)=>String(base).split('#')[0]+'#ticker/'+host+'/'+id;
+function tickerParse(hash){
+  const m=String(hash||'').match(/^#ticker\/([^\/]+)\/([a-z0-9]+)$/),host=m?tickerHost(m[1]):null;
+  return host&&tickerIdOk(m[2])?{host,id:m[2]}:null;
+}
+/* Regeln für die Datenbank: alle lesen, nur der Trainer mit seiner E-Mail schreibt */
+function tickerRules(email){
+  const e=String(email||'').trim().toLowerCase().replace(/[^a-z0-9@._+\-]/g,'')||'deine@mail.de';
+  const w='auth != null && auth.token.email === \''+e+'\'';
+  return '{\n  "rules": {\n    "ticker": {\n      "$id": {\n        ".read": true,\n        ".write": "'+w+'"\n      }\n    },\n    "sync": {\n      ".read": "'+w+'",\n      ".write": "'+w+'"\n    }\n  }\n}';
+}
+function tickerName(p,mode){
+  const nm=String(p.name||'').trim(),first=nm.split(/\s+/)[0]||'',num=p.num===''||p.num===undefined||p.num===null?'':String(p.num);
+  if(mode==='full') return nm||(num?'Nr. '+num:'Spieler');
+  if(mode==='num') return num?'Nr. '+num:'Spieler';
+  return (first||'Spieler')+(num?' ('+num+')':'');
+}
+/* Gegner aus dem Namen des Spiels: "Gr. A R2 gegen Löwen" -> "Löwen" */
+function tickerOpp(name){const m=String(name||'').match(/\bgegen\s+(.+)$/i);return m?m[1].trim().slice(0,40):'';}
+/* o: {names:'first'|'num'|'full', subs:boolean, tour:'auto'|'none'|Turnier-id} */
+function tickerSnapshot(team,o,now){
+  o=o||{};
+  const mode=['first','num','full'].includes(o.names)?o.names:'first';
+  const anon=Object.assign({},team,{players:team.players.map(p=>Object.assign({},p,{name:tickerName(p,mode)}))});
+  const act=gameList(anon).find(g=>g.active)||null,L=act&&act.live,byId={};
+  anon.players.forEach(p=>byId[p.id]=p);
+  const nm=id=>byId[id]?byId[id].name:'';
+  let game=null;
+  if(L){
+    const ev=[],us=isNum(act.us)?act.us:0,them=isNum(act.them)?act.them:0;
+    goalsSorted(act).slice(0,80).forEach(({e})=>ev.push({s:isNum(e.s)?Math.round(e.s):null,m:goalLabel(e),k:e.k,og:e.og===true?1:0,w:e.k==='us'&&!e.og&&e.p?nm(e.p):'',n:isNum(e.n)&&!(e.k==='us'&&!e.og)?e.n:null}));
+    if(o.subs===true&&L.status!=='ready'){
+      L.log.slice(0,80).forEach(x=>{
+        if(x.k!=='sub'||!x.out||!x.inn||!byId[x.out]||!byId[x.inn]) return;
+        const mm=minuteOf(L,x.s);
+        ev.push({s:Math.round(x.s),m:mm.x>0?mm.m+'+'+mm.x:String(mm.m),k:'sub',out:nm(x.out),inn:nm(x.inn)});
+      });
+    }
+    ev.sort((a,b)=>(a.s===null)-(b.s===null)||(a.s||0)-(b.s||0));
+    /* Zwischenstand je Tor nur, wenn die Tore zum Endstand passen (das Ergebnis lässt sich auch von Hand eintragen) */
+    const goals=ev.filter(x=>x.k==='us'||x.k==='them');
+    if(goals.filter(x=>x.k==='us').length===us&&goals.filter(x=>x.k==='them').length===them){
+      let a=0,b=0;
+      goals.forEach(x=>{if(x.k==='us') a++;else b++;x.sc=[a,b];});
+    }
+    game={id:act.id,title:String(act.name||'Spiel').slice(0,60),opp:tickerOpp(act.name),us,them,date:act.date||'',time:act.time||'',
+      live:{status:L.status,acc:Math.round(L.acc*10)/10,t0:L.t0,end:L.end,extra:L.extra.slice(),periods:L.periods,minutes:L.minutes},ev};
+  }
+  let tour=null;
+  const link=o.tour==='none'?null:o.tour&&o.tour!=='auto'?{tour:(team.tournaments||[]).find(x=>x.id===o.tour)}:(act?tourOfGame(anon,act.id):null),tr=link&&link.tour;
+  if(tr){
+    const st=tourState(tr,tourGameOf(anon)),sc=tourSchedule(tr);
+    const liveGid=act&&L&&(L.status==='run'||L.status==='pause')?act.id:null;
+    tour={name:tr.name,date:tr.date||'',own:tr.own?((tr.teams.find(x=>x.id===tr.own)||{}).name||''):'',
+      groups:tourGroups(tr).map(g=>({name:g.name,rows:st.stand[g.id].rows.map(r=>[r.rank,r.name,r.sp,r.gf,r.ga,r.pts,r.id===tr.own?1:0])})),
+      rounds:sc.rounds.map(rd=>({l:rd.label,t:rd.time,m:rd.ids.map(id=>{
+        const m=tr.matches.find(x=>x.id===id),i=st.info[id],sl=sc.slots[id];
+        return {t:sl.time,f:sl.field,a:tourSideText(i.a),b:tourSideText(i.b),r:i.res?[i.res.a,i.res.b]:null,o:i.own?1:0,x:m.gid&&m.gid===liveGid?1:0,l:m.k==='k'?(m.label||''):'',w:i.res&&i.win?i.win:''};
+      })})),
+      rank:st.ranking.map(r=>[r.place,r.name])};
+  }
+  return {v:1,team:String(team.name||'').slice(0,60),game,tour};
+}
+/* k > 0: Die Uhr steht genau am Ende des k-ten Abschnitts (Pause zwischen den Abschnitten) */
+function breakAfter(L){
+  if(L.status!=='pause'||L.acc<=0) return 0;
+  const g=periodGeom(L);
+  for(let k=0;k<g.length;k++) if(isFinite(g[k].end)&&Math.abs(L.acc-g[k].end)<0.01) return k+1;
+  return 0;
+}
+/* Was die Eltern auf der Spieluhr sehen. live kommt aus der Datenbank (leere Werte fehlen dort), now ist die Zeit der Anzeige. */
+function tickerLive(l){
+  l=l&&typeof l==='object'?l:{};
+  const periods=clamp(parseInt(l.periods,10)||4,1,8),extra=[];
+  for(let k=0;k<periods;k++){const x=l.extra?l.extra[k]:null;extra.push(isNum(x)&&x>=0?x:null);}
+  const status=['ready','run','pause','done'].includes(l.status)?l.status:'ready';
+  return {status,acc:isNum(l.acc)?Math.max(0,l.acc):0,t0:isNum(l.t0)?l.t0:null,end:['stop','extra','run'].includes(l.end)?l.end:'stop',extra,periods,minutes:clamp(parseInt(l.minutes,10)||10,1,45)};
+}
+function tickerShow(live,now){
+  const L=tickerLive(live);
+  let e=liveElapsed(L,now),status=L.status,X=L;
+  if(status==='run'&&L.end==='stop'){
+    const B=nextBoundary(L,L.acc);
+    if(B!==null&&e>=B){e=B;status='pause';X=Object.assign({},L,{status:'pause',acc:B,t0:null});}
+  }
+  const out={status,e,clock:fmtTime(e),running:status==='run',min:'',sub:'',label:{ready:'Gleich geht’s los',run:'Läuft',pause:'Pause',done:'Beendet'}[status]};
+  if(status==='ready'){out.sub=L.periods+' × '+L.minutes+' Minuten';return out;}
+  const mm=minuteOf(X,e),k=periodAt(X,e)+1,br=breakAfter(X);
+  out.min=mm.x>0?mm.m+'+'+mm.x+'. Minute':mm.m+'. Minute';
+  if(status==='done') out.sub='Abpfiff · '+L.periods+' × '+L.minutes+' Minuten';
+  else if(br&&br<L.periods) out.sub='Pause nach Abschnitt '+br+' von '+L.periods;
+  else if(br===L.periods) out.sub='Spielzeit um';
+  else{
+    const xn=extraNow(X,e);
+    out.sub='Abschnitt '+k+' von '+L.periods+(xn>0?' · Nachspielzeit +'+Math.max(1,Math.ceil(xn/60-1e-9)):'');
+  }
+  return out;
+}
+/* ---------- Abgleich zwischen Geräten über Firebase ----------
+   Jede Mannschaft liegt als Text unter sync/<id> (so gehen in der Datenbank keine leeren Felder verloren). Gelöscht wird mit einem Marker. */
+const syncIdOk=id=>/^[A-Za-z0-9_-]{4,60}$/.test(String(id||''));
+function syncPack(t){return {u:isNum(t.updatedAt)?t.updatedAt:0,d:JSON.stringify(t)};}
+const syncDelMark=now=>({u:now,x:1});
+/* Eintrag der Datenbank -> {id,del:true,u} | {id,team} | null */
+function syncUnpack(id,v){
+  if(!syncIdOk(id)||!v||typeof v!=='object') return null;
+  if(v.x===1) return {id,del:true,u:isNum(v.u)?v.u:0};
+  try{const t=normalizeTeam(JSON.parse(v.d));return t&&t.id===id?{id,team:t}:null;}catch(e){return null;}
+}
 /*LOGIC-END*/
 
 /* ---------- Zustand und Speicher ---------- */
 const LS_KEY='aufstellung.v1';
 const state={teams:[],activeId:null,tomb:[]};
 const ui={tab:'spieltag',report:null,gsel:null,tour:{id:null,sub:'plan',only:false},period:0,setupOpen:true,stale:false,edit:false,goal:null,refocus:null,statMode:'played',statSort:'viel'};
-const sync={state:'local'};
-let dbApi=null,dbUid=null,dlApi=null;const saveTimers={};
+const sync={state:'local',why:''};
+let dbApi=null,dbUid=null,dlApi=null,dbKind='',dbReady=false,dbPulling=false,dbPullAt=0;const saveTimers={};
 try{if(window.claude&&typeof window.claude.use==='function') window.claude.use('downloads').then(d=>{dlApi=d||null;},()=>{});}catch(e){}
 const $=(s,r)=>(r||document).querySelector(s);
 const T=()=>state.teams.find(t=>t.id===state.activeId)||state.teams[0];
@@ -1998,18 +2178,18 @@ function renderSync(){
   el.textContent=demo?'Beispiel':map[sync.state];
 }
 function queueRemote(id){
-  if(!dbApi||!dbUid) return;
+  if(!dbApi||!dbUid||!dbReady) return;
   clearTimeout(saveTimers[id]);
   setSync('saving');
   saveTimers[id]=setTimeout(async()=>{
     const t=state.teams.find(x=>x.id===id);
     if(!t||t.demo) return;
-    try{await dbApi.doc('data/users/'+dbUid+'/'+id).set(clone(t));setSync('saved');}
-    catch(e){setSync('error');}
+    try{await dbApi.doc('data/users/'+dbUid+'/'+id).set(clone(t));sync.why='';setSync('saved');}
+    catch(e){sync.why=syncWhy(e);setSync('error');if(dbKind==='firebase'){clearTimeout(saveTimers[id]);saveTimers[id]=setTimeout(()=>queueRemote(id),20000);}}
   },700);
 }
 async function dbDelete(id){
-  if(!dbApi||!dbUid) return;
+  if(!dbApi||!dbUid||!dbReady) return;
   try{await dbApi.doc('data/users/'+dbUid+'/'+id).delete();}catch(e){}
 }
 function commit(fn,quiet){
@@ -2024,18 +2204,42 @@ function ensureTeam(){
   if(!state.teams.find(t=>t.id===state.activeId)) state.activeId=state.teams[0].id;
 }
 
-/* ---------- Cloud-Abgleich (nur wenn die Seite die Fähigkeit hat) ---------- */
-async function initDb(){
+/* ---------- Cloud-Abgleich ----------
+   In der Claude-Fassung speichert Claude die Mannschaften im Konto. Sonst gleicht die App über das eigene Firebase-Projekt ab (wenn eingeschaltet). */
+const syncWhy=e=>e&&e.kind?tkWhy(e):'Keine Antwort von Firebase. Prüfe das Internet.';
+const fbApi={
+  collection:()=>({get:async()=>{
+    const o=(await fbCall('sync','GET',null,'sync'))||{},docs=[];
+    Object.keys(o).forEach(k=>{const u=syncUnpack(k,o[k]);if(u) docs.push({data:()=>u.del?{__del:true,id:k,u:u.u}:u.team});});
+    return {docs,metadata:{fromCache:false}};
+  }}),
+  doc:path=>{
+    const id=String(path).split('/').pop();
+    if(!syncIdOk(id)) return {set:async()=>{},delete:async()=>{}};
+    return {set:t=>fbCall('sync/'+id,'PUT',syncPack(t),'sync'),delete:()=>fbCall('sync/'+id,'PUT',syncDelMark(Date.now()),'sync')};
+  }
+};
+async function dbPull(){
+  if(!dbApi||!dbUid||dbPulling) return;
+  dbPulling=true;
+  const fb=dbKind==='firebase';
   try{
-    if(!window.claude||typeof window.claude.use!=='function') return;
-    const db=await window.claude.use('db'),user=await window.claude.use('user');
-    if(!db||!user||typeof user.id!=='function') return;
-    dbUid=String(await user.id());dbApi=db;
     setSync('saving');
-    const snap=await Promise.race([db.collection('data/users/'+dbUid).get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),10000))]);
+    const snap=await Promise.race([dbApi.collection('data/users/'+dbUid).get(),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),fb?20000:10000))]);
     const fromCache=!!(snap&&snap.metadata&&snap.metadata.fromCache);
-    const remote=((snap&&snap.docs)||[]).map(d=>{try{return normalizeTeam(d.data());}catch(e){return null;}}).filter(Boolean);
+    const raw=((snap&&snap.docs)||[]).map(d=>{try{const o=d.data();return o&&o.__del?o:normalizeTeam(o);}catch(e){return null;}}).filter(Boolean);
+    const dels=raw.filter(r=>r.__del),remote=raw.filter(r=>!r.__del);
+    dbReady=true;
     let changed=false;
+    /* anderswo gelöscht: hier auch entfernen, außer wir haben danach noch etwas geändert */
+    dels.forEach(m=>{
+      const i=state.teams.findIndex(x=>x.id===m.id);
+      if(i<0){if(!state.tomb.includes(m.id)) state.tomb.push(m.id);return;}
+      const lt=state.teams[i];
+      if(lt.demo) return;
+      if((lt.updatedAt||0)<=m.u){state.teams.splice(i,1);if(!state.tomb.includes(m.id)) state.tomb.push(m.id);changed=true;}
+      else queueRemote(m.id);
+    });
     remote.forEach(r=>{
       if(state.tomb.includes(r.id)){dbDelete(r.id);return;}
       const i=state.teams.findIndex(x=>x.id===r.id);
@@ -2044,20 +2248,51 @@ async function initDb(){
       else if(r.updatedAt<state.teams[i].updatedAt&&!state.teams[i].demo) queueRemote(r.id);
     });
     if(!fromCache){
-      const ids=new Set(remote.map(r=>r.id));
+      const ids=new Set(raw.map(r=>r.id));
       state.teams.forEach(t=>{if(!t.demo&&!ids.has(t.id)) queueRemote(t.id);});
     }
     if(state.teams.some(t=>!t.demo)&&state.teams.some(t=>t.demo)){
       state.teams=state.teams.filter(t=>!t.demo);
-      if(!state.teams.find(t=>t.id===state.activeId)){
+      changed=true;
+    }
+    if(changed){
+      if(state.teams.length&&!state.teams.find(t=>t.id===state.activeId)){
         state.teams.sort((a,b)=>b.updatedAt-a.updatedAt);
         state.activeId=state.teams[0].id;ui.tab=T().players.length?'spieltag':'kader';ui.setupOpen=!T().match.lineups.length;
       }
-      changed=true;
+      ensureTeam();
+      saveLocal();if(!$('#sheetRoot').firstChild) render();
     }
-    if(changed){saveLocal();if(!$('#sheetRoot').firstChild) render();}
+    sync.why='';dbPullAt=Date.now();
     setSync('saved');
-  }catch(e){dbApi=null;setSync('local');}
+  }catch(e){
+    if(fb){sync.why=syncWhy(e);setSync('error');}
+    else{dbApi=null;dbReady=false;setSync('local');}
+  }
+  dbPulling=false;
+}
+async function initDb(){
+  try{
+    if(window.claude&&typeof window.claude.use==='function'){
+      const db=await window.claude.use('db'),user=await window.claude.use('user');
+      if(db&&user&&typeof user.id==='function'){
+        dbUid=String(await user.id());dbApi=db;dbKind='claude';dbReady=true;
+        await dbPull();
+        return;
+      }
+    }
+  }catch(e){dbApi=null;dbReady=false;dbKind='';setSync('local');return;}
+  fbStart();
+}
+/* eigenes Firebase: nur wenn eingerichtet und der Abgleich eingeschaltet ist */
+function fbStart(){
+  if(dbKind==='claude') return Promise.resolve();
+  if(!(tk.cfg.sync&&tkReady())){
+    if(dbKind==='firebase'){dbApi=null;dbUid=null;dbKind='';dbReady=false;setSync('local');}
+    return Promise.resolve();
+  }
+  dbApi=fbApi;dbUid='fb';dbKind='firebase';dbReady=false;
+  return dbPull();
 }
 
 /* ---------- Hilfen für die Ansicht ---------- */
@@ -2800,13 +3035,6 @@ function settleLive(t){
   t.updatedAt=Date.now();
   if(!t.demo){saveLocal();queueRemote(t.id);}
   return true;
-}
-/* k > 0: Die Uhr steht genau am Ende des k-ten Abschnitts (Pause zwischen den Abschnitten) */
-function breakAfter(L){
-  if(L.status!=='pause'||L.acc<=0) return 0;
-  const g=periodGeom(L);
-  for(let k=0;k<g.length;k++) if(isFinite(g[k].end)&&Math.abs(L.acc-g[k].end)<0.01) return k+1;
-  return 0;
 }
 function clockSub(L,e){
   const k=breakAfter(L),xs=k&&isNum(L.extra[k-1])&&L.extra[k-1]>0?' · Nachspielzeit '+fmtTime(L.extra[k-1]):'';
@@ -4041,7 +4269,8 @@ function viewTeam(t){
   }},addN,h('button',{class:'btn',type:'submit'},'Hinzufügen')));
 
   root.append(h('h2',{class:'lab'},'Sicherung'));
-  root.append(h('p',{class:'mute small',style:'margin:0 0 12px'},dbApi?'Deine Mannschaften werden zusätzlich privat in deinem Konto gespeichert. Mit einer Sicherung kannst du sie außerdem selbst aufbewahren oder auf ein anderes Gerät bringen.':'Deine Daten liegen nur auf diesem Gerät. Speichere dir regelmäßig eine Sicherung als Datei, damit nichts verloren geht, und lies sie auf einem anderen Gerät wieder ein.'),
+  root.append(h('p',{class:'mute small',style:'margin:0 0 12px'},dbKind==='claude'?'Deine Mannschaften werden zusätzlich privat in deinem Konto gespeichert. Mit einer Sicherung kannst du sie außerdem selbst aufbewahren oder auf ein anderes Gerät bringen.':dbKind==='firebase'?'Deine Mannschaften werden zusätzlich in deinem Firebase-Projekt gespeichert und mit deinen anderen Geräten abgeglichen. Mit einer Sicherung kannst du sie außerdem selbst aufbewahren.':'Deine Daten liegen nur auf diesem Gerät. Speichere dir regelmäßig eine Sicherung als Datei, damit nichts verloren geht, und lies sie auf einem anderen Gerät wieder ein.'),
+  dbKind==='claude'?null:h('div',{class:'row wrap',style:'margin:0 0 14px'},h('button',{class:'btn ghost sm',type:'button',onclick:()=>openTicker('sync')},dbKind==='firebase'?'Abgleich-Einstellungen':'Auf mehreren Geräten nutzen')),
     h('div',{class:'row wrap'},
       h('button',{class:'btn sm',type:'button',disabled:t.demo?true:null,onclick:saveBackupFile},'Sicherung als Datei'),
       h('button',{class:'btn ghost sm',type:'button',disabled:t.demo?true:null,onclick:()=>{const o=clone(t);delete o.demo;copyOut(JSON.stringify(o),'Sicherung');}},'Sicherung kopieren'),
@@ -4227,6 +4456,442 @@ function openGameResult(gid){
   });
 }
 
+/* ---------- Live-Ticker: Trainerseite ----------
+   Zugangsdaten und Einstellungen liegen in einem eigenen Speicher dieses Geräts und nicht in der Sicherung. */
+const TK_KEY='aufstellung.ticker.v1';
+const tk={cfg:{db:'',key:'',email:'',pass:'',id:'',names:'first',subs:false,tour:'auto',base:'',on:false,sync:false},tok:null,tokExp:0,refresh:null,state:'off',err:'',last:0,lastJson:'',timer:null,retry:null,busy:false,again:false};
+function tkLoad(){
+  let o=null;
+  try{o=JSON.parse(localStorage.getItem(TK_KEY)||'null');}catch(e){}
+  o=o&&typeof o==='object'?o:{};
+  const sx=(v,n)=>typeof v==='string'?v.trim().slice(0,n):'';
+  tk.cfg={db:tickerHost(o.db)||'',key:sx(o.key,80),email:sx(o.email,120),pass:typeof o.pass==='string'?o.pass.slice(0,200):'',id:tickerIdOk(o.id)?o.id:'',
+    names:['first','num','full'].includes(o.names)?o.names:'first',subs:o.subs===true,tour:sx(o.tour,40)||'auto',base:sx(o.base,200),on:o.on===true,sync:o.sync===true};
+}
+function tkSave(){try{localStorage.setItem(TK_KEY,JSON.stringify(tk.cfg));}catch(e){}}
+const tkReady=()=>!!(tk.cfg.db&&tk.cfg.key&&tk.cfg.email&&tk.cfg.pass);
+function tkNewId(){
+  const a=new Uint8Array(20);
+  try{crypto.getRandomValues(a);}catch(e){for(let i=0;i<a.length;i++) a[i]=Math.floor(Math.random()*256);}
+  return [...a].map(x=>(x%36).toString(36)).join('');
+}
+function tkErr(kind,msg,status){const e=new Error(msg);e.kind=kind;e.status=status||0;return e;}
+async function tkFetch(url,opt){
+  try{return await fetch(url,opt);}catch(e){throw tkErr('net','Netzwerk');}
+}
+async function tkJson(r){try{return await r.json();}catch(e){return null;}}
+async function tkSignIn(){
+  const r=await tkFetch('https://identitytoolkit.googleapis.com/v1/accounts:signInWithPassword?key='+encodeURIComponent(tk.cfg.key),
+    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:tk.cfg.email,password:tk.cfg.pass,returnSecureToken:true})});
+  const j=await tkJson(r);
+  if(!r.ok||!j||!j.idToken) throw tkErr('auth',(j&&j.error&&j.error.message)||('HTTP '+r.status),r.status);
+  tk.tok=j.idToken;tk.refresh=j.refreshToken||null;tk.tokExp=Date.now()+(Number(j.expiresIn)||3600)*1000;
+}
+async function tkRefresh(){
+  if(!tk.refresh) return tkSignIn();
+  const r=await tkFetch('https://securetoken.googleapis.com/v1/token?key='+encodeURIComponent(tk.cfg.key),
+    {method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(tk.refresh)});
+  const j=await tkJson(r);
+  if(!r.ok||!j||!j.id_token){tk.refresh=null;return tkSignIn();}
+  tk.tok=j.id_token;tk.refresh=j.refresh_token||tk.refresh;tk.tokExp=Date.now()+(Number(j.expires_in)||3600)*1000;
+}
+async function tkToken(){
+  if(tk.tok&&Date.now()<tk.tokExp-120000) return tk.tok;
+  await tkRefresh();
+  return tk.tok;
+}
+const tkUrl=(sub,tok)=>'https://'+tk.cfg.db+'/ticker/'+tk.cfg.id+sub+'.json'+(tok?'?auth='+encodeURIComponent(tok):'');
+/* Eine Anfrage an die Datenbank mit Anmeldung. Schreiben und Löschen gehen als POST mit text/plain (einfache Anfrage ohne Vorabprüfung des Browsers),
+   Firebase macht daraus per Methoden-Überschreibung ein PUT oder DELETE. */
+async function fbCall(path,method,body,kind){
+  for(let i=0;i<2;i++){
+    const tok=await tkToken(),get=method==='GET';
+    const url='https://'+tk.cfg.db+'/'+path+'.json?auth='+encodeURIComponent(tok)+(get?'':'&x-http-method-override='+method);
+    const r=await tkFetch(url,get?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'text/plain'},body:method==='DELETE'?'':JSON.stringify(body),cache:'no-store'});
+    if(r.ok) return get?await tkJson(r):null;
+    if((r.status===401||r.status===403)&&i===0){tk.tok=null;tk.refresh=null;continue;}   /* Token evtl. abgelaufen: neu anmelden */
+    throw tkErr(kind||(get?'read':'write'),'HTTP '+r.status,r.status);
+  }
+}
+const tkWrite=data=>fbCall('ticker/'+tk.cfg.id,'PUT',data);
+function tkWhy(e){
+  const m=String(e&&e.message||'');
+  if(e&&e.kind==='net') return 'Keine Verbindung zu Firebase. Prüfe das Internet und die Datenbank-URL.';
+  if(e&&e.kind==='auth'){
+    if(/EMAIL_NOT_FOUND|INVALID_PASSWORD|INVALID_LOGIN_CREDENTIALS/.test(m)) return 'E-Mail oder Passwort passen nicht zum Nutzer in Firebase.';
+    if(/OPERATION_NOT_ALLOWED|PASSWORD_LOGIN_DISABLED/.test(m)) return 'In Firebase ist die Anmeldung mit E-Mail und Passwort noch nicht eingeschaltet.';
+    if(/API_KEY|API key/i.test(m)) return 'Der Web-API-Schlüssel stimmt nicht.';
+    if(/TOO_MANY/.test(m)) return 'Zu viele Anmeldeversuche. Warte ein paar Minuten und versuche es noch einmal.';
+    if(/USER_DISABLED/.test(m)) return 'Der Nutzer ist in Firebase deaktiviert.';
+    return 'Anmeldung bei Firebase fehlgeschlagen ('+m+').';
+  }
+  if(e&&e.kind==='sync'){
+    if(e.status===401||e.status===403) return 'Firebase lässt den Abgleich nicht zu. Die Regeln müssen auch den Bereich „sync“ enthalten. Ersetze sie durch den neuen Regeltext (bei „Regeln für den Abgleich“).';
+    if(e.status===404) return 'Datenbank nicht gefunden. Prüfe die Datenbank-URL.';
+    return 'Abgleich fehlgeschlagen (Fehler '+e.status+').';
+  }
+  if(e&&(e.kind==='write'||e.kind==='read')){
+    if(e.status===401||e.status===403) return e.kind==='write'?'Firebase lehnt das Schreiben ab. Prüfe die Regeln: Die E-Mail dort muss genau deine Anmelde-E-Mail sein.':'Das Lesen ohne Anmeldung ist gesperrt. In den Regeln fehlt „.read“: true.';
+    if(e.status===404) return 'Datenbank nicht gefunden. Prüfe die Datenbank-URL.';
+    return (e.kind==='write'?'Senden':'Lesen')+' fehlgeschlagen (Fehler '+e.status+').';
+  }
+  return 'Unbekannter Fehler.';
+}
+function tkSet(st){
+  tk.state=st;
+  const b=$('#tkBtn');
+  if(!b) return;
+  const on=tk.cfg.on&&tkReady();
+  b.className='sync tkb '+(on?st:'off');
+  b.textContent=!on?'Ticker aus':st==='ok'?'Ticker an':st==='err'?'Ticker: Fehler':'Ticker …';
+}
+const tkWant=()=>!!(tk.cfg.on&&tkReady()&&tk.cfg.id);
+const tkSnap=()=>tickerSnapshot(T(),tk.cfg,Date.now());
+/* nach jeder Änderung aufrufen; sendet nur, wenn sich für die Eltern etwas geändert hat */
+function tkPoke(force){
+  if(!tkWant()) return;
+  if(!force&&JSON.stringify(tkSnap())===tk.lastJson) return;
+  clearTimeout(tk.timer);
+  tk.timer=setTimeout(tkSend,force?0:500);
+}
+async function tkSend(){
+  if(!tkWant()) return;
+  if(tk.busy){tk.again=true;return;}
+  tk.busy=true;tk.again=false;
+  const snap=tkSnap(),j=JSON.stringify(snap);
+  tkSet('wait');
+  try{
+    await tkWrite(Object.assign({v:1,upd:Date.now()},snap));
+    tk.lastJson=j;tk.last=Date.now();tk.err='';
+    clearTimeout(tk.retry);tk.retry=null;
+    tkSet('ok');
+  }catch(e){
+    tk.err=tkWhy(e);tkSet('err');
+    clearTimeout(tk.retry);tk.retry=setTimeout(()=>{tk.retry=null;tkPoke(true);},8000);
+  }
+  tk.busy=false;
+  if(tk.again) tkPoke(false);
+}
+/* Eltern sehen "Ticker beendet" */
+async function tkEnd(){
+  if(!tkReady()||!tk.cfg.id) return;
+  try{await tkWrite({v:1,upd:Date.now(),team:T().name,off:1});}catch(e){}
+}
+async function tkTest(){
+  const out=[];
+  const add=(good,t)=>out.push({good,t});
+  try{await tkSignIn();add(true,'Anmeldung bei Firebase klappt.');}catch(e){add(false,tkWhy(e));return out;}
+  try{await tkWrite({v:1,upd:Date.now(),team:T().name,game:null,tour:null});add(true,'Schreiben in die Datenbank klappt.');}catch(e){add(false,tkWhy(e));return out;}
+  try{
+    const r=await tkFetch(tkUrl('/upd'),{cache:'no-store'});
+    if(!r.ok) throw tkErr('read','HTTP '+r.status,r.status);
+    add(true,'Eltern können den Ticker ohne Anmeldung lesen.');
+  }catch(e){add(false,tkWhy(e));}
+  /* nur ein Hinweis: nötig ist das nur für den Abgleich zwischen Geräten */
+  try{await fbCall('sync','GET',null,'sync');add(true,'Der Abgleich zwischen Geräten ist erlaubt.');}
+  catch(e){out.push({good:false,soft:true,t:tkWhy(e)+' (Nur nötig, wenn du Daten zwischen Geräten abgleichen willst.)'});}
+  tk.lastJson='';
+  return out;
+}
+const tkBase=()=>{
+  if(tk.cfg.base) return tk.cfg.base;
+  const l=window.location;
+  return /^https:$/.test(l.protocol)&&!/claude|anthropic/i.test(l.hostname)?l.origin+l.pathname:'';
+};
+const tkLinkNow=()=>{const b=tkBase();return b&&tk.cfg.db&&tk.cfg.id?tickerLink(b,tk.cfg.db,tk.cfg.id):'';};
+function openTicker(target){
+  const st={scrolled:false,setup:!tkReady(),test:null,busy:false,F:{db:tk.cfg.db?'https://'+tk.cfg.db:'',key:tk.cfg.key,email:tk.cfg.email,pass:tk.cfg.pass}};
+  openSheet('Live-Ticker und Abgleich',(b,close)=>{
+    const draw=()=>{
+      const kids=[];
+      kids.push(h('p',{class:'mute small'},'Eltern öffnen einen Link und sehen Spielstand, Torschützen und bei Turnieren die Tabelle. Sie können nichts ändern und sehen weder Kader noch Aufstellung.'));
+      if(st.setup) setupView(kids);else mainView(kids);
+      b.replaceChildren(...kids);
+      if(target==='sync'&&!st.setup&&!st.scrolled){st.scrolled=true;const el=document.getElementById('tkSync');if(el) el.scrollIntoView({block:'start'});}
+    };
+    const mainView=kids=>{
+      const on=tk.cfg.on,cls=!on?'':tk.state==='err'?'err':tk.state==='wait'?'wait':'ok';
+      const clock=d=>new Date(d).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      kids.push(h('div',{class:'tk-st '+cls,role:'status'},
+        h('b',{},!on?'Der Ticker ist aus':tk.state==='err'?'Senden klappt gerade nicht':tk.state==='wait'?'Sendet …':'Der Ticker ist an'),
+        h('span',{},!on?'Die Eltern sehen nichts, solange er aus ist.':tk.state==='err'?tk.err+' Die App versucht es weiter.':tk.last?'Zuletzt gesendet um '+clock(tk.last)+' Uhr. Die App sendet bei jeder Änderung von selbst.':'Wird gleich gesendet.')));
+      kids.push(h('button',{class:'btn wide'+(on?' ghost':''),type:'button',onclick:async()=>{
+        if(!tk.cfg.id) tk.cfg.id=tkNewId();
+        if(on){tk.cfg.on=false;tkSave();tkSet('off');await tkEnd();toast('Ticker ausgeschaltet.');}
+        else{tk.cfg.on=true;tkSave();tk.lastJson='';tkSet('wait');tkPoke(true);toast('Ticker eingeschaltet.');}
+        draw();
+        if(!on) setTimeout(draw,1500);
+      }},on?'Ticker ausschalten':'Ticker einschalten'));
+      /* Link */
+      const link=tkLinkNow();
+      kids.push(h('p',{class:'legend',style:'margin:4px 0 0'},'Link für die Eltern'));
+      if(!tk.cfg.id) kids.push(h('p',{class:'mute small'},'Den Link gibt es, sobald du den Ticker zum ersten Mal einschaltest.'));
+      else if(!link) kids.push(h('p',{class:'msg',style:'display:block'},'Dieser Link funktioniert nur, wenn die App auf GitHub Pages liegt. Trage unten die Adresse deiner App ein.'));
+      else kids.push(h('input',{class:'inp tk-link',id:'tkLink',type:'text',readonly:'',value:link,'aria-label':'Link für die Eltern',onfocus:e=>e.target.select()}),
+        h('div',{class:'row wrap'},
+          h('button',{class:'btn sm',type:'button',onclick:()=>copyOut(link,'Link')},'Link kopieren'),
+          h('button',{class:'btn ghost sm',type:'button',onclick:async()=>{
+            if(navigator.share){try{await navigator.share({url:link});return;}catch(e){if(e&&e.name==='AbortError') return;}}
+            copyOut(link,'Link');
+          }},'Teilen'),
+          h('a',{class:'btn ghost sm',href:link,target:'_blank',rel:'noopener'},'Ansehen')));
+      const auto=/^https:$/.test(window.location.protocol)&&!/claude|anthropic/i.test(window.location.hostname);
+      if(!auto||tk.cfg.base) kids.push(h('div',{class:'fld'},h('label',{class:'fl',for:'tkBase'},'Adresse deiner App (GitHub Pages)'),
+        h('input',{class:'inp',id:'tkBase',type:'url',placeholder:'https://name.github.io/ordner/',value:tk.cfg.base,autocomplete:'off',
+          onchange:e=>{tk.cfg.base=e.target.value.trim().slice(0,200);tkSave();draw();}})));
+      /* Einstellungen */
+      kids.push(h('p',{class:'legend',style:'margin:10px 0 0'},'Was die Eltern sehen'));
+      kids.push(h('div',{class:'fld'},h('span',{class:'fl'},'Spielernamen'),
+        h('div',{class:'chips'},[['first','Vorname und Nr.'],['num','Nur Nummer'],['full','Voller Name']].map(([v,l])=>
+          h('button',{class:'chip',type:'button','aria-pressed':String(tk.cfg.names===v),onclick:()=>{tk.cfg.names=v;tkSave();tkPoke(false);draw();}},l)))));
+      kids.push(h('div',{class:'fld'},h('span',{class:'fl'},'Wechsel'),
+        h('div',{class:'chips'},h('button',{class:'chip',type:'button','aria-pressed':String(tk.cfg.subs),onclick:()=>{tk.cfg.subs=!tk.cfg.subs;tkSave();tkPoke(false);draw();}},'Wechsel anzeigen'))));
+      const tours=T().tournaments||[];
+      if(tours.length){
+        const sel=h('select',{class:'inp',id:'tkTour','aria-label':'Turnier im Ticker',onchange:e=>{tk.cfg.tour=e.target.value;tkSave();tkPoke(false);}},
+          h('option',{value:'auto'},'Automatisch (Turnier des aktuellen Spiels)'),
+          tours.map(x=>h('option',{value:x.id},x.name)),
+          h('option',{value:'none'},'Kein Turnier zeigen'));
+        sel.value=tours.some(x=>x.id===tk.cfg.tour)||tk.cfg.tour==='none'?tk.cfg.tour:'auto';
+        kids.push(h('div',{class:'fld'},h('label',{class:'fl',for:'tkTour'},'Turnier'),sel));
+      }
+      /* Abgleich zwischen Geräten */
+      kids.push(h('p',{class:'legend',id:'tkSync',style:'margin:10px 0 0'},'Daten auf mehreren Geräten'));
+      if(dbKind==='claude') kids.push(h('p',{class:'mute small'},'In dieser Fassung speichert Claude deine Mannschaften schon selbst in deinem Konto.'));
+      else{
+        kids.push(h('p',{class:'mute small'},'Deine Mannschaften werden online in deinem Firebase-Projekt gespeichert und mit deinen anderen Geräten abgeglichen, zum Beispiel iPhone und iMac. Mach vorher eine „Sicherung als Datei“ im Reiter Team.'));
+        kids.push(h('div',{class:'chips'},h('button',{class:'chip',type:'button','aria-pressed':String(tk.cfg.sync),onclick:async()=>{
+          tk.cfg.sync=!tk.cfg.sync;tkSave();draw();
+          await fbStart();
+          toast(tk.cfg.sync?(sync.state==='error'?'Abgleich eingeschaltet, aber noch ohne Verbindung.':'Abgleich eingeschaltet.'):'Abgleich ausgeschaltet.');
+          draw();
+        }},'Abgleich einschalten')));
+        if(tk.cfg.sync){
+          const lab={saving:'Gleicht ab …',saved:'Alles abgeglichen.',error:'Abgleich klappt gerade nicht. '+sync.why,local:'Noch nicht gestartet.'}[sync.state]||'';
+          kids.push(h('div',{class:'tk-st '+(sync.state==='error'?'err':sync.state==='saving'?'wait':'ok'),role:'status'},h('b',{},lab)));
+          kids.push(h('div',{class:'row wrap'},h('button',{class:'btn ghost sm',type:'button',onclick:async()=>{
+            dbPullAt=0;if(!dbApi) await fbStart();else await dbPull();draw();
+          }},'Jetzt abgleichen')));
+        }
+        kids.push(h('details',{class:'tk-help'},h('summary',{},'Regeln für den Abgleich'),
+          h('p',{class:'mute small'},'Hast du den Ticker schon eingerichtet, ersetze die Regeln in Firebase einmal durch diesen Text (Realtime Database, Reiter „Regeln“, „Veröffentlichen“). Er enthält jetzt auch den Bereich für den Abgleich.'),
+          h('textarea',{class:'tk-rules',readonly:'',spellcheck:'false','aria-label':'Regeln für Firebase'},tickerRules(tk.cfg.email)),
+          h('div',{class:'row',style:'margin:8px 0 10px'},h('button',{class:'btn ghost sm',type:'button',onclick:()=>copyOut(tickerRules(tk.cfg.email),'Regeln')},'Regeln kopieren'))));
+      }
+      /* Test und Verwaltung */
+      kids.push(h('p',{class:'legend',style:'margin:10px 0 0'},'Verbindung'));
+      kids.push(h('div',{class:'row wrap'},
+        h('button',{class:'btn ghost sm',type:'button',disabled:st.busy?true:null,onclick:async()=>{
+          st.busy=true;st.test=null;draw();
+          if(!tk.cfg.id){tk.cfg.id=tkNewId();tkSave();}
+          st.test=await tkTest();st.busy=false;
+          if(tk.cfg.on) tkPoke(true);
+          draw();
+        }},st.busy?'Teste …':'Verbindung testen'),
+        h('button',{class:'btn ghost sm',type:'button',onclick:async()=>{
+          const ok=await ask('Neuen Link erzeugen?','Der alte Link zeigt danach nichts mehr an. Du musst den neuen Link an die Eltern schicken.','Neuen Link erzeugen',false);
+          if(ok){
+            if(tk.cfg.on) await tkEnd();
+            tk.cfg.id=tkNewId();tkSave();tk.lastJson='';if(tk.cfg.on) tkPoke(true);toast('Neuer Link erzeugt.');
+          }
+          openTicker();
+        }},'Neuen Link erzeugen'),
+        h('button',{class:'btn ghost sm',type:'button',onclick:()=>{st.setup=true;st.test=null;draw();}},'Einrichtung ändern')));
+      if(st.test) kids.push(h('ul',{class:'tk-res'},st.test.map(x=>h('li',{class:x.good?'good':'bad'},(x.good?'✓ ':'✕ ')+x.t))));
+      kids.push(h('div',{class:'row wrap',style:'margin-top:8px'},h('button',{class:'btn',type:'button',onclick:close},'Fertig')));
+    };
+    const setupView=kids=>{
+      const F=st.F,msg=h('p',{class:'msg',role:'alert'});
+      const field=(id,label,type,key,ph,ac)=>h('div',{class:'fld'},h('label',{class:'fl',for:id},label),
+        h('input',{class:'inp',id,type,value:F[key],placeholder:ph,autocomplete:ac||'off',autocapitalize:'off',spellcheck:'false',oninput:e=>{F[key]=e.target.value;if(key==='email'){const r=document.getElementById('tkRules');if(r) r.value=tickerRules(F.email);}}}));
+      kids.push(h('p',{},'Der Live-Ticker und der Abgleich deiner Mannschaften zwischen mehreren Geräten brauchen ein kostenloses Firebase-Projekt von dir. Die Einrichtung dauert etwa 10 Minuten und ist nur einmal nötig. Auf jedem Gerät gibst du dieselben Daten ein.'));
+      kids.push(h('details',{class:'tk-help',open:!tk.cfg.db?'':null},h('summary',{},'Anleitung: Firebase einrichten'),
+        h('ol',{},
+          h('li',{},'Öffne console.firebase.google.com, melde dich mit einem Google-Konto an und wähle „Projekt hinzufügen“. Name zum Beispiel „kinderfussball-ticker“. Google Analytics brauchst du nicht.'),
+          h('li',{},'Links unter „Build“ (Erstellen) „Realtime Database“ wählen, „Datenbank erstellen“, Standort „Belgien (europe-west1)“, Start im Sperrmodus.'),
+          h('li',{},'Oben den Reiter „Regeln“ öffnen, alles ersetzen durch den Text unten und „Veröffentlichen“ tippen.'),
+          h('li',{},'Links im Menü „Authentication“ öffnen (je nach Ansicht unter „Security“ oder „Build“). Falls „Los geht’s“ erscheint, antippen. Im Reiter „Anmeldemethode“ (Sign-in method) „E-Mail/Passwort“ einschalten (nur die erste Option) und speichern. Dann im Reiter „Nutzer“ (Users) „Nutzer hinzufügen“ tippen. Das ist ein eigener Zugang nur für diese App: eine E-Mail (sie muss nicht echt sein) und ein neues Passwort, das du sonst nirgends benutzt. Dein Google-Passwort brauchst du nie.'),
+          h('li',{},'Zahnrad neben „Projektübersicht“, „Projekteinstellungen“, Reiter „Allgemein“: den „Web-API-Schlüssel“ kopieren. Steht er dort nicht, scrolle zu „Meine Apps“, tippe auf das Web-Symbol </>, vergib irgendeinen Namen (Hosting brauchst du nicht) und kopiere in der Konfiguration den Wert hinter „apiKey“ (beginnt mit AIza). Die Datenbank-URL steht in „Realtime Database“ oben im Reiter „Daten“ (beginnt mit https://).'),
+          h('li',{},'Beides und deine E-Mail samt Passwort unten eintragen und „Speichern und testen“ tippen.')),
+        h('p',{class:'legend',style:'margin:6px 0 4px'},'Regeln (mit deiner E-Mail)'),
+        h('textarea',{class:'tk-rules',id:'tkRules',readonly:'',spellcheck:'false','aria-label':'Regeln für Firebase'},tickerRules(F.email)),
+        h('div',{class:'row',style:'margin:8px 0 10px'},h('button',{class:'btn ghost sm',type:'button',onclick:()=>copyOut(tickerRules(F.email),'Regeln')},'Regeln kopieren'))));
+      kids.push(field('tkDb','Datenbank-URL','url','db','https://…firebasedatabase.app'));
+      kids.push(field('tkKey','Web-API-Schlüssel','text','key','AIza…'));
+      kids.push(field('tkMail','E-Mail des Firebase-Nutzers','email','email','trainer@beispiel.de','username'));
+      kids.push(field('tkPass','Passwort des Firebase-Nutzers','password','pass','','current-password'));
+      kids.push(h('p',{class:'mute small'},'E-Mail und Passwort bleiben nur auf diesem Gerät. Sie sind nicht in der Sicherung.'));
+      kids.push(msg);
+      kids.push(h('div',{class:'row wrap'},
+        h('button',{class:'btn',type:'button',disabled:st.busy?true:null,onclick:async()=>{
+          const db=tickerHost(F.db),key=F.key.trim(),email=F.email.trim(),pass=F.pass;
+          if(!db){msg.textContent='Die Datenbank-URL passt nicht. Sie endet auf firebasedatabase.app oder firebaseio.com.';return;}
+          if(key.length<20){msg.textContent='Der Web-API-Schlüssel fehlt oder ist zu kurz.';return;}
+          if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){msg.textContent='Bitte eine gültige E-Mail eintragen.';return;}
+          if(!pass){msg.textContent='Bitte das Passwort eintragen.';return;}
+          const was=Object.assign({},tk.cfg);
+          Object.assign(tk.cfg,{db,key,email,pass});
+          if(!tk.cfg.id) tk.cfg.id=tkNewId();
+          tk.tok=null;tk.refresh=null;
+          st.busy=true;msg.textContent='';draw();
+          const res=await tkTest();
+          st.busy=false;
+          if(res.every(x=>x.good||x.soft)){
+            tkSave();st.setup=false;st.test=res;tkSet(tk.state);
+            if(tk.cfg.on) tkPoke(true);
+            toast('Firebase ist eingerichtet.');
+          }else{
+            Object.assign(tk.cfg,was);tk.tok=null;tk.refresh=null;
+            st.test=res;
+          }
+          draw();
+          if(!st.setup) return;
+          const m2=document.querySelector('.sheet .msg');
+          if(m2) m2.textContent=res.filter(x=>!x.good&&!x.soft).map(x=>x.t).join(' ');
+        }},st.busy?'Teste …':'Speichern und testen'),
+        tkReady()?h('button',{class:'btn ghost',type:'button',onclick:()=>{st.setup=false;st.F={db:'https://'+tk.cfg.db,key:tk.cfg.key,email:tk.cfg.email,pass:tk.cfg.pass};draw();}},'Abbrechen'):null,
+        tkReady()?h('button',{class:'btn ghost',type:'button',onclick:async()=>{
+          const ok=await ask('Zugangsdaten entfernen?','Der Ticker wird ausgeschaltet und E-Mail, Passwort und Schlüssel von diesem Gerät gelöscht.','Entfernen',true);
+          if(ok){if(tk.cfg.on) await tkEnd();tk.cfg=Object.assign(tk.cfg,{db:'',key:'',email:'',pass:'',on:false,sync:false});tk.tok=null;tk.refresh=null;tkSave();tkSet('off');fbStart();toast('Zugangsdaten entfernt.');}
+          openTicker();
+        }},'Zugangsdaten entfernen'):null));
+      if(st.test) kids.push(h('ul',{class:'tk-res'},st.test.map(x=>h('li',{class:x.good?'good':'bad'},(x.good?'✓ ':'✕ ')+x.t))));
+    };
+    draw();
+  });
+}
+$('#tkBtn').addEventListener('click',openTicker);
+
+/* ---------- Live-Ticker: Ansicht für Eltern ---------- */
+function startViewer(pr){
+  document.body.classList.add('viewer');
+  const root=$('#tk');root.hidden=false;
+  const V={snap:null,upd:null,recv:0,adj:0,err:'',lastOk:0,onlyOwn:true,el:{}};
+  const base='https://'+pr.host+'/ticker/'+pr.id;
+  const clockTxt=d=>new Date(d).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+  const num=v=>isNum(v)?v:null;
+  const arr=v=>Array.isArray(v)?v:(v&&typeof v==='object'?Object.keys(v).sort((a,b)=>a-b).map(k=>v[k]):[]);
+  const get=async sub=>{
+    const r=await fetch(base+sub+'.json',{cache:'no-store'});
+    if(!r.ok) throw new Error(String(r.status));
+    return r.json();
+  };
+  let busy=false;
+  async function poll(force){
+    if(busy) return;
+    busy=true;
+    try{
+      const upd=await get('/upd');
+      if(upd===null){V.snap=null;V.upd=null;}
+      else if(force||upd!==V.upd||!V.snap){
+        const sn=await get('');
+        V.snap=sn&&typeof sn==='object'?sn:null;
+        V.upd=sn&&isNum(sn.upd)?sn.upd:upd;
+        V.recv=Date.now();
+        const off=V.recv-V.upd;
+        V.adj=off>12000||off<-10000?off:0;    /* Uhr des Handys weicht stark ab: auf den Empfang beziehen */
+      }
+      V.err='';V.lastOk=Date.now();
+    }catch(e){
+      V.err=/^(401|403)$/.test(e.message)?'Der Ticker ist nicht freigegeben. Bitte den Trainer fragen.':V.lastOk?'Keine Verbindung. Zuletzt aktualisiert um '+clockTxt(V.lastOk)+' Uhr. Ich versuche es weiter.':'Keine Verbindung zum Ticker. Ich versuche es weiter.';
+    }
+    busy=false;
+    draw();
+  }
+  const evText=(e,g,team)=>{
+    const opp=g.opp||'den Gegner';
+    if(e.k==='sub') return [h('b',{},'Wechsel: '),(e.inn||'?')+' für '+(e.out||'?')];
+    if(e.k==='us') return e.og?[h('b',{},'Eigentor des Gegners'),e.n!==undefined&&e.n!==null?' (Nr. '+e.n+')':'']:[h('b',{},'Tor für '+team),e.w?' · '+e.w:''];
+    return e.og?[h('b',{},'Eigentor von '+team)]:[h('b',{},'Tor für '+opp),e.n!==undefined&&e.n!==null?' · Nr. '+e.n:''];
+  };
+  function gameCard(sn){
+    const g=sn.game,team=sn.team||'Wir',opp=g.opp||'Gegner';
+    const chip=h('span',{class:'tkv-chip'}),clock=h('div',{class:'tkv-clock'}),sub=h('div',{class:'tkv-sub'}),warn=h('p',{class:'tkv-warn',hidden:''});
+    V.el={chip,clock,sub,warn};
+    const card=h('section',{class:'tkv-card','aria-label':'Spielstand'},
+      chip,
+      h('div',{class:'tkv-board',role:'group','aria-label':'Spielstand'},
+        h('span',{class:'tkv-n'},team),h('b',{class:'tkv-s'},String(num(g.us)||0)),
+        h('span',{class:'tkv-n'},opp),h('b',{class:'tkv-s'},String(num(g.them)||0))),
+      clock,sub,h('p',{class:'tkv-title'},g.title||''),warn);
+    const ev=arr(g.ev).slice().reverse();
+    const out=[card];
+    if(ev.length) out.push(h('section',{class:'tkv-card'},h('h2',{},'Verlauf'),
+      h('ul',{class:'tkv-ev'},ev.map(e=>h('li',{class:e.k==='us'?'us':''},
+        h('span',{class:'tkv-em'},e.m?e.m+'.':'–'),
+        h('span',{class:'tkv-ex'},evText(e,g,team)),
+        h('span',{class:'tkv-es'},Array.isArray(e.sc)||(e.sc&&typeof e.sc==='object')?arr(e.sc).join(':'):''))))));
+    else out.push(h('section',{class:'tkv-card'},h('h2',{},'Verlauf'),h('p',{class:'mute small',style:'margin:0'},'Noch kein Tor gefallen.')));
+    return out;
+  }
+  function tourCards(tr){
+    const out=[],own=tr.own||'';
+    const groups=arr(tr.groups);
+    groups.forEach(g=>{
+      const rows=arr(g.rows).map(arr);
+      out.push(h('section',{class:'tkv-card'},h('h2',{},'Tabelle'),h('p',{class:'tkv-g'},g.name||''),
+        h('table',{class:'tkv-tab'},h('thead',{},h('tr',{},['#','Mannschaft','Sp','Tore','Pkt'].map(x=>h('th',{scope:'col'},x)))),
+          h('tbody',{},rows.map(r=>h('tr',{class:r[6]===1?'own':''},h('td',{},String(r[0])),h('td',{},r[1]),h('td',{},String(r[2])),h('td',{},r[3]+':'+r[4]),h('td',{},String(r[5]))))))));
+    });
+    const rounds=arr(tr.rounds);
+    const secChildren=[h('h2',{},'Spielplan'),own?h('div',{class:'chips',style:'margin:0 0 4px'},
+      h('button',{class:'chip',type:'button','aria-pressed':String(V.onlyOwn),onclick:()=>{V.onlyOwn=true;draw();}},'Nur '+own),
+      h('button',{class:'chip',type:'button','aria-pressed':String(!V.onlyOwn),onclick:()=>{V.onlyOwn=false;draw();}},'Alle Spiele')):null];
+    rounds.forEach(rd=>{
+      const ms=arr(rd.m).filter(m=>!(own&&V.onlyOwn)||m.o===1);
+      if(!ms.length) return;
+      secChildren.push(h('p',{class:'tkv-r'},(rd.l||'')+(rd.t?' · ab '+rd.t+' Uhr':'')));
+      ms.forEach(m=>{
+        const r=arr(m.r),res=r.length===2?r[0]+':'+r[1]:'–:–';
+        secChildren.push(h('div',{class:'tkv-m'+(m.o===1?' own':'')},
+          h('span',{class:'tkv-mt'},m.t||'',h('small',{},m.f?'Feld '+m.f:'')),
+          h('span',{},(m.l?m.l+': ':'')+m.a+' – '+m.b,m.x===1?h('span',{class:'tkv-live'},'LIVE'):null),
+          h('span',{class:'tkv-mr'},res)));
+      });
+    });
+    out.push(h('section',{class:'tkv-card'},secChildren));
+    const rank=arr(tr.rank).map(arr);
+    if(rank.length) out.push(h('section',{class:'tkv-card'},h('h2',{},'Endplatzierung'),
+      h('table',{class:'tkv-tab'},h('tbody',{},rank.map(r=>h('tr',{},h('td',{},r[0]+'.'),h('td',{},r[1])))))));
+    return out;
+  }
+  function draw(){
+    const sn=V.snap,kids=[];
+    kids.push(h('header',{class:'tkv-top'},h('div',{class:'tkv-brand'},'Live-Ticker'),h('div',{class:'tkv-team'},sn&&sn.team||'')));
+    if(V.err) kids.push(h('p',{class:'tkv-warn',role:'status'},V.err));
+    V.el={};
+    if(!sn) kids.push(h('section',{class:'tkv-card'},h('b',{},V.lastOk?'Dieser Live-Ticker ist gerade nicht aktiv.':'Lade …'),
+      V.lastOk?h('p',{class:'mute',style:'margin:6px 0 0'},'Sobald der Trainer ihn einschaltet, erscheint hier der Spielstand. Du musst die Seite nicht neu laden.'):null));
+    else if(sn.off) kids.push(h('section',{class:'tkv-card'},h('b',{},'Der Live-Ticker ist beendet.'),h('p',{class:'mute',style:'margin:6px 0 0'},'Danke fürs Zuschauen!')));
+    else{
+      if(sn.game) kids.push(...gameCard(sn));
+      else if(!sn.tour) kids.push(h('section',{class:'tkv-card'},h('b',{},'Gerade läuft kein Spiel.'),h('p',{class:'mute',style:'margin:6px 0 0'},'Sobald das nächste Spiel startet, erscheint der Spielstand hier.')));
+      if(sn.tour) kids.push(h('h2',{class:'tkv-r',style:'margin:4px 2px 8px;font-size:16px'},sn.tour.name||'Turnier'),...tourCards(sn.tour));
+    }
+    kids.push(h('p',{class:'tkv-foot'},V.lastOk?'Aktualisiert um '+clockTxt(V.lastOk)+' Uhr · die Seite lädt von selbst nach':'Die Seite lädt von selbst nach'));
+    root.replaceChildren(...kids);
+    document.title=(sn&&sn.team?sn.team+' · ':'')+'Live-Ticker';
+    tickClock();
+  }
+  function tickClock(){
+    const sn=V.snap,E=V.el;
+    if(!sn||!sn.game||!E.clock) return;
+    const now=Date.now()-V.adj,sh=tickerShow(sn.game.live,now);
+    E.clock.textContent=sh.clock;
+    E.sub.textContent=(sh.min?sh.min+' · ':'')+sh.sub;
+    E.chip.textContent=sh.label;E.chip.className='tkv-chip '+sh.status;
+    const stale=sh.status==='run'&&Date.now()-V.recv>95000;
+    E.warn.hidden=!stale;
+    if(stale) E.warn.textContent='Seit '+Math.floor((Date.now()-V.recv)/60000)+' Min. kam keine Meldung vom Trainer, vielleicht hat er kein Netz. Die Uhr läuft trotzdem weiter.';
+  }
+  draw();
+  poll(true);
+  setInterval(()=>{if(!document.hidden) poll(false);},4000);
+  setInterval(()=>{if(!document.hidden) tickClock();},1000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) poll(true);});
+  window.addEventListener('hashchange',()=>location.reload());
+}
+
 /* ---------- Anzeige ---------- */
 function render(){
   const t=T();
@@ -4249,17 +4914,32 @@ function render(){
   ui.inX=!!(t.live&&extraNow(t.live,liveElapsed(t.live))>0);
   if(running&&ui.tab==='live') startTick();else stopTick();
   wakeSet(running);
+  tkPoke(false);
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){const t=T();if(t&&t.live&&t.live.status==='run'){render();}}});
 document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>{ui.tab=b.dataset.tab;ui.report=null;ui.edit=false;window.scrollTo(0,0);render();}));
 $('#teamName').addEventListener('click',()=>{ui.tab='team';ui.report=null;ui.edit=false;window.scrollTo(0,0);render();});
 
+const tkParsed=tickerParse(location.hash);
+if(tkParsed){startViewer(tkParsed);return;}
+tkLoad();
+tkSet('off');
+setInterval(()=>{const t=T();if(tkWant()&&t&&t.live&&t.live.status==='run') tkPoke(true);},30000);
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden) return;
+  tkPoke(true);
+  /* zurück in der App: Änderungen von einem anderen Gerät holen (nicht mitten im Spiel) */
+  const t=T();
+  if(dbKind==='firebase'&&!dbPulling&&!(t&&t.live&&t.live.status==='run')&&Date.now()-dbPullAt>15000) dbPull();
+});
+window.addEventListener('hashchange',()=>{if(tickerParse(location.hash)) location.reload();});
 loadLocal();
 ensureTeam();
 ui.tab=T().live&&T().live.status!=='done'?'live':T().players.length?'spieltag':'kader';
 ui.setupOpen=!T().match.lineups.length;
 render();
 initDb();
+if(tkWant()) tkPoke(true);
 })();
 </script>
 </body>
